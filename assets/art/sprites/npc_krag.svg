@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="384" viewBox="0 0 320 384">
+<defs>
+  <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f5ccb0"/>
+    <stop offset="100%" stop-color="#d49a78"/>
+  </linearGradient>
+  <linearGradient id="apron" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#9e6d47"/>
+    <stop offset="100%" stop-color="#5c3922"/>
+  </linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b0b4c0"/>
+    <stop offset="100%" stop-color="#535664"/>
+  </linearGradient>
+  <linearGradient id="coatDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#564a3e"/>
+    <stop offset="100%" stop-color="#2b2420"/>
+  </linearGradient>
+  <linearGradient id="glowGreen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#8affb0"/>
+    <stop offset="100%" stop-color="#1ca854"/>
+  </linearGradient>
+  <linearGradient id="glowRed" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ff8570"/>
+    <stop offset="100%" stop-color="#c9182b"/>
+  </linearGradient>
+</defs>
+
+  <path d="M116 254 L106 356 L146 356 L154 260 Z" fill="#2b2420" stroke="#120912" stroke-width="8"/>
+  <path d="M168 254 L182 356 L220 356 L200 258 Z" fill="#3a3028" stroke="#120912" stroke-width="8"/>
+  <!-- Patched Demolitions Jacket -->
+  <path d="M104 256 L112 152 L210 152 L218 256 Z" fill="#593f2e" stroke="#120912" stroke-width="8"/>
+  <!-- Grenade Bandolier -->
+  <line x1="116" y1="160" x2="204" y2="240" stroke="#241a16" stroke-width="14"/>
+  <ellipse cx="140" cy="182" rx="11" ry="14" fill="#465242" stroke="#120912" stroke-width="4"/>
+  <ellipse cx="164" cy="204" rx="11" ry="14" fill="#465242" stroke="#120912" stroke-width="4"/>
+  <ellipse cx="188" cy="224" rx="11" ry="14" fill="#465242" stroke="#120912" stroke-width="4"/>
+  <!-- Wild Singed Spiky Hair & Grinning Face -->
+  <circle cx="160" cy="112" r="42" fill="url(#skin)" stroke="#120912" stroke-width="8"/>
+  <path d="M110 104 L96 62 L134 74 L144 34 L172 64 L204 38 L204 78 L228 76 L204 108 C184 82, 134 82, 110 104 Z" fill="#3d271c" stroke="#120912" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Wide Manic Eyes & Grin -->
+  <circle cx="148" cy="110" r="10" fill="#fff" stroke="#120912" stroke-width="4"/>
+  <circle cx="180" cy="110" r="10" fill="#fff" stroke="#120912" stroke-width="4"/>
+  <circle cx="150" cy="110" r="4" fill="#120912"/>
+  <circle cx="182" cy="110" r="4" fill="#120912"/>
+  <path d="M140 128 Q166 150 190 126 Z" fill="#fff" stroke="#120912" stroke-width="5"/>
+  <!-- Raised Hand Holding Lit Sizzling Bomb! -->
+  <path d="M198 172 L248 164 L252 194 L196 200 Z" fill="#593f2e" stroke="#120912" stroke-width="7"/>
+  <circle cx="268" cy="158" r="24" fill="#3d473a" stroke="#120912" stroke-width="7"/>
+  <path d="M268 134 Q276 112 292 108" fill="none" stroke="#d8c3a5" stroke-width="5" stroke-linecap="round"/>
+  <polygon points="292,94 298,106 310,108 298,114 292,126 286,114 274,108 286,106" fill="#ffbe2e" stroke="#e01e37" stroke-width="3"/>
+
+</svg>

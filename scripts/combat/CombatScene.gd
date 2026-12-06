@@ -130,6 +130,7 @@ var mission_title_label: Label
 var raid_def_label: Label
 var parry_prompt_label: Label
 var vfx_mgr: VfxManager
+var backdrop: AnimatedBackdrop
 var skill_btns: Dictionary = {}
 var result_panel: PanelContainer
 
@@ -137,6 +138,10 @@ var result_panel: PanelContainer
 func _ready() -> void:
 	if ResourceLoader.exists(HellTheme.ICON_HC):
 		hc_icon_tex = load(HellTheme.ICON_HC)
+	backdrop = AnimatedBackdrop.new()
+	backdrop.name = "AnimatedBackdrop"
+	backdrop.z_index = -10
+	add_child(backdrop)
 	vfx_mgr = VfxManager.new()
 	vfx_mgr.name = "VfxManager"
 	vfx_mgr.z_index = 5
@@ -190,9 +195,8 @@ func _setup_mission() -> void:
 		mission_data = GameData.mission_by_id.get(GameState.active_mission_id, GameData.missions[0])
 		layer_num = int(mission_data.get("layer", 1))
 
-	var bg_path := "res://assets/art/backgrounds/layer1_city_bg.png" if layer_num == 1 else "res://assets/art/backgrounds/layer2_gothic_ruins_bg.png"
-	if ResourceLoader.exists(bg_path):
-		bg_tex = load(bg_path)
+	if backdrop != null:
+		backdrop.configure("layer1" if layer_num == 1 else "layer2")
 
 	AudioManager.play_music(mission_data.get("music", "layer1_ruins"))
 
@@ -1064,13 +1068,8 @@ func _update_vfx(delta: float) -> void:
 
 
 func _draw() -> void:
-	if bg_tex != null:
-		var ox := -fmod(scroll_x * 0.25, VIEW_W)
-		draw_texture_rect(bg_tex, Rect2(ox, 0, VIEW_W, VIEW_H), false)
-		draw_texture_rect(bg_tex, Rect2(ox + VIEW_W, 0, VIEW_W, VIEW_H), false)
-		draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), Color(0.05, 0.02, 0.05, 0.24))
-	else:
-		draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), Color(0.12, 0.05, 0.09))
+	if backdrop != null:
+		backdrop.scroll_x = scroll_x
 
 	var ground_col := Color(0.15, 0.12, 0.16) if layer_num == 1 else Color(0.13, 0.09, 0.12)
 	var curb_col := Color(0.28, 0.23, 0.28) if layer_num == 1 else Color(0.36, 0.16, 0.18)
@@ -1079,15 +1078,16 @@ func _draw() -> void:
 
 	var tile_w := 240.0
 	var base_off := -fmod(scroll_x, tile_w)
+	var glow_pulse := 0.55 + 0.45 * sin(mission_elapsed * 4.2)
 	for k in range(-1, 8):
 		var gx := base_off + float(k) * tile_w
 		draw_rect(Rect2(gx + 30, GROUND_Y + 28, 84, 6), Color(0.65, 0.52, 0.22, 0.35))
 		if layer_num == 1:
-			draw_line(Vector2(gx + 150, GROUND_Y - 4), Vector2(gx + 185, GROUND_Y + 16), Color(0.95, 0.36, 0.14, 0.45), 2.5)
+			draw_line(Vector2(gx + 150, GROUND_Y - 4), Vector2(gx + 185, GROUND_Y + 16), Color(1.0, 0.40, 0.14, 0.28 + glow_pulse * 0.38), 3.0)
 		else:
 			var sp := PackedVector2Array([Vector2(gx + 140, GROUND_Y - 12), Vector2(gx + 152, GROUND_Y - 54), Vector2(gx + 164, GROUND_Y - 12)])
 			draw_colored_polygon(sp, Color(0.14, 0.10, 0.14))
-			draw_line(Vector2(gx + 100, GROUND_Y + 4), Vector2(gx + 160, GROUND_Y + 18), Color(1.0, 0.38, 0.12, 0.65), 3.0)
+			draw_line(Vector2(gx + 100, GROUND_Y + 4), Vector2(gx + 160, GROUND_Y + 18), Color(1.0, 0.42, 0.12, 0.45 + glow_pulse * 0.42), 3.5)
 
 	if is_raid:
 		var wt_lv := int(GameState.buildings.get("watchtower", 0))

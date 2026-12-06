@@ -62,12 +62,8 @@ func _spawn_oneshot(
 		cm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		p.material = cm
 	add_child(p)
+	p.finished.connect(p.queue_free)
 	p.emitting = true
-	var timer := get_tree().create_timer(lifetime + 0.35)
-	timer.timeout.connect(func():
-		if is_instance_valid(p):
-			p.queue_free()
-	)
 
 
 func spawn_hit_sparks(pos: Vector2, col: Color, intense: bool = false) -> void:

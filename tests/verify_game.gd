@@ -105,18 +105,33 @@ func _run_tests() -> void:
 	await process_frame
 	print("[OK] End-to-end Skeleton2D + EasyIK + AnimationPlayer + GPUParticles2D + Dash-Punch verified")
 
-	# 6. Exercise WorldMapScene & BaseBuilderScene cleanly with grades & stats
+	# 6. Exercise all 4 articulated monster archetypes, all 4 animated NPC rigs, and AnimatedBackdrop!
+	for rtype in ["hellrat", "hell_raccoon", "hell_gull", "werewolf_scout", "alpha_wolf", "cinder_brute", "spire_warden", "npc_vex", "npc_bram", "npc_mirella", "npc_krag"]:
+		var rig := CharacterRig.new()
+		rig.rig_type = rtype
+		root.add_child(rig)
+		await process_frame
+		_assert(rig._skeleton != null and rig._anim_player != null, "Articulated rig failed for " + rtype)
+		rig.set_anim("attack" if not rtype.begins_with("npc_") else "idle", 0.3)
+		await process_frame
+		rig.queue_free()
+		await process_frame
+	print("[OK] All 4 articulated monster archetypes & all 4 animated NPC specialist rigs verified")
+
+	# 7. Exercise WorldMapScene & BaseBuilderScene cleanly with grades, stats, AnimatedBackdrop & Sanctuary Diorama
 	gs.complete_mission("1-5", "SS")
 	gs.complete_mission("1-25", "SSS")
+	for sq in ["2-1A", "2-4A", "2-9A", "2-15A"]:
+		gs.complete_mission(sq, "A")
 	_assert(gs.get_mission_grade("1-25") == "SSS", "Best grade persisted")
-	for spath in ["res://scenes/WorldMapScene.tscn", "res://scenes/BaseBuilderScene.tscn"]:
+	for spath in ["res://scenes/TitleScene.tscn", "res://scenes/WorldMapScene.tscn", "res://scenes/BaseBuilderScene.tscn"]:
 		var ps: PackedScene = load(spath)
 		var inst := ps.instantiate()
 		root.add_child(inst)
 		await process_frame
 		inst.queue_free()
 		await process_frame
-	print("[OK] Refined WorldMapScene & BaseBuilderScene verified with zero errors")
+	print("[OK] Animated Backdrops, TitleScene, WorldMapScene & BaseBuilderScene Diorama verified with zero errors")
 
 	if FileAccess.file_exists(gs.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(gs.SAVE_PATH))

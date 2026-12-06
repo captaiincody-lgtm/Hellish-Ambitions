@@ -154,8 +154,21 @@ func _show_line() -> void:
 	AudioManager.play_sfx("ui_click", 0.08, -4.0)
 
 
+var _talk_time: float = 0.0
+
+
 func _process(delta: float) -> void:
-	if not visible or not _typing:
+	if not visible:
+		return
+	_talk_time += delta
+	if _portrait_frame.visible:
+		if _typing:
+			var bob := absf(sin(_talk_time * 18.0)) * 4.5
+			_portrait_rect.position.y = -bob
+		else:
+			var breath := sin(_talk_time * 2.8) * 1.5
+			_portrait_rect.position.y = breath
+	if not _typing:
 		return
 	_shown_chars += delta * 62.0
 	var count := mini(int(_shown_chars), _full_text.length())

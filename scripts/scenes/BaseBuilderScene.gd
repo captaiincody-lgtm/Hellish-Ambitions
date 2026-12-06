@@ -7,6 +7,7 @@ signal launch_raid
 
 var active_tab: String = "build"  # build, gear, bombs, crew
 var content_box: VBoxContainer
+var diorama_stage: Control
 var hc_lbl: Label
 var def_lbl: Label
 var raid_lbl: Label
@@ -23,30 +24,27 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
-	var bg := TextureRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	if ResourceLoader.exists("res://assets/art/backgrounds/layer2_gothic_ruins_bg.png"):
-		bg.texture = load("res://assets/art/backgrounds/layer2_gothic_ruins_bg.png")
-	add_child(bg)
+	var backdrop := AnimatedBackdrop.new()
+	backdrop.mode = "layer2"
+	backdrop.z_index = -5
+	add_child(backdrop)
 
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.06, 0.03, 0.06, 0.78)
+	shade.color = Color(0.06, 0.03, 0.06, 0.72)
 	add_child(shade)
 
 	var root_v := VBoxContainer.new()
 	root_v.anchor_left = 0.02
 	root_v.anchor_right = 0.98
-	root_v.anchor_top = 0.02
-	root_v.anchor_bottom = 0.98
-	root_v.add_theme_constant_override("separation", 10)
+	root_v.anchor_top = 0.015
+	root_v.anchor_bottom = 0.985
+	root_v.add_theme_constant_override("separation", 8)
 	add_child(root_v)
 
 	# Sleek Visual Header with Icon Pills
 	var header := PanelContainer.new()
-	header.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.10, 0.05, 0.08, 0.96), HellTheme.COL_EMBER, 2, 10, 14, 8))
+	header.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.10, 0.05, 0.08, 0.96), HellTheme.COL_EMBER, 2, 10, 14, 7))
 	root_v.add_child(header)
 
 	var hrow := HBoxContainer.new()
@@ -89,6 +87,18 @@ func _build_ui() -> void:
 	)
 	hrow.add_child(map_btn)
 
+	# Living Animated Sanctuary Camp Diorama Strip (Animated Neil, Socia & Recruited NPCs working!)
+	var diorama_panel := PanelContainer.new()
+	diorama_panel.custom_minimum_size = Vector2(0, 128)
+	diorama_panel.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.08, 0.04, 0.07, 0.86), HellTheme.COL_CRIMSON, 2, 10, 6, 4))
+	root_v.add_child(diorama_panel)
+
+	diorama_stage = Control.new()
+	diorama_stage.clip_contents = true
+	diorama_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	diorama_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	diorama_panel.add_child(diorama_stage)
+
 	# Tabs
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 10)
@@ -104,7 +114,7 @@ func _build_ui() -> void:
 		var b := Button.new()
 		b.text = td[1]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0, 40)
+		b.custom_minimum_size = Vector2(0, 38)
 		b.pressed.connect(func():
 			AudioManager.play_sfx("ui_click")
 			active_tab = td[0]
@@ -120,23 +130,23 @@ func _build_ui() -> void:
 	root_v.add_child(body)
 
 	var preview_panel := PanelContainer.new()
-	preview_panel.custom_minimum_size = Vector2(270, 0)
-	preview_panel.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.08, 0.04, 0.07, 0.94), HellTheme.COL_CRIMSON, 2, 10, 12, 10))
+	preview_panel.custom_minimum_size = Vector2(265, 0)
+	preview_panel.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.08, 0.04, 0.07, 0.94), HellTheme.COL_CRIMSON, 2, 10, 12, 8))
 	body.add_child(preview_panel)
 
 	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override("separation", 8)
+	pv.add_theme_constant_override("separation", 6)
 	preview_panel.add_child(pv)
-	pv.add_child(HellTheme.make_label("NEIL LOADOUT", 15, HellTheme.COL_GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	pv.add_child(HellTheme.make_label("NEIL LOADOUT", 14, HellTheme.COL_GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 
 	var rig_holder := Control.new()
-	rig_holder.custom_minimum_size = Vector2(220, 215)
+	rig_holder.custom_minimum_size = Vector2(220, 185)
 	pv.add_child(rig_holder)
 
 	preview_rig = CharacterRig.new()
 	preview_rig.rig_type = "neil"
-	preview_rig.scale = Vector2(1.30, 1.30)
-	preview_rig.position = Vector2(118, 200)
+	preview_rig.scale = Vector2(1.12, 1.12)
+	preview_rig.position = Vector2(118, 174)
 	rig_holder.add_child(preview_rig)
 
 	preview_chips_box = GridContainer.new()
@@ -208,6 +218,8 @@ func _refresh() -> void:
 	for c in content_box.get_children():
 		c.queue_free()
 
+	_refresh_diorama()
+
 	match active_tab:
 		"build":
 			_render_build_tab()
@@ -217,6 +229,52 @@ func _refresh() -> void:
 			_render_bombs_tab()
 		"crew":
 			_render_crew_tab()
+
+
+func _refresh_diorama() -> void:
+	if diorama_stage == null:
+		return
+	for c in diorama_stage.get_children():
+		c.queue_free()
+
+	# Floor line
+	var floor_bar := ColorRect.new()
+	floor_bar.anchor_left = 0.0
+	floor_bar.anchor_right = 1.0
+	floor_bar.anchor_top = 0.86
+	floor_bar.anchor_bottom = 1.0
+	floor_bar.color = Color(0.16, 0.11, 0.15, 0.9)
+	diorama_stage.add_child(floor_bar)
+
+	# Animated Socia & Neil idling at Sanctuary Camp!
+	var actors: Array = [
+		{"rig": "socia", "x": 110.0, "label": "Socia", "col": HellTheme.COL_GOLD, "facing": 1},
+		{"rig": "neil", "x": 225.0, "label": "Neil", "col": HellTheme.COL_EMBER, "facing": 1}
+	]
+	var npc_slots := [
+		{"id": "vex", "rig": "npc_vex", "x": 430.0, "label": "Vex (Foundry)", "col": HellTheme.COL_EMBER},
+		{"id": "bram", "rig": "npc_bram", "x": 640.0, "label": "Bram (Armor)", "col": HellTheme.COL_GOLD},
+		{"id": "mirella", "rig": "npc_mirella", "x": 850.0, "label": "Mirella (Alchemy)", "col": HellTheme.COL_HP_GREEN},
+		{"id": "krag", "rig": "npc_krag", "x": 1060.0, "label": "Krag (Bombs)", "col": HellTheme.COL_CRIMSON_BRIGHT}
+	]
+	for ns in npc_slots:
+		if GameState.recruited_npcs.has(ns["id"]):
+			actors.append({"rig": ns["rig"], "x": ns["x"], "label": ns["label"], "col": ns["col"], "facing": -1})
+
+	for a in actors:
+		var rig := CharacterRig.new()
+		rig.rig_type = a["rig"]
+		rig.facing = int(a["facing"])
+		rig.scale = Vector2(0.68, 0.68)
+		rig.position = Vector2(float(a["x"]), 104.0)
+		if a["rig"] == "neil":
+			rig.weapon_visual = GameData.get_weapon(GameState.equipped_weapon).get("visual", "none")
+			rig.armor_visual = GameData.get_armor(GameState.equipped_armor).get("visual", "jeans_only")
+		diorama_stage.add_child(rig)
+		var tag := HellTheme.make_label(a["label"], 11, a["col"], HORIZONTAL_ALIGNMENT_CENTER)
+		tag.position = Vector2(float(a["x"]) - 65.0, 102.0)
+		tag.custom_minimum_size = Vector2(130, 18)
+		diorama_stage.add_child(tag)
 
 
 func _render_build_tab() -> void:

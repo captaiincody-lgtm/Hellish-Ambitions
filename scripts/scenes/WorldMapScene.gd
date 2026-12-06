@@ -9,7 +9,7 @@ signal back_to_title
 
 var selected_layer: int = 1
 var left_tab: String = "stats"  # stats, mats
-var bg_rect: TextureRect
+var backdrop: AnimatedBackdrop
 var mission_list_box: VBoxContainer
 
 var hc_pill_lbl: Label
@@ -38,11 +38,10 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
-	bg_rect = TextureRect.new()
-	bg_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	add_child(bg_rect)
+	backdrop = AnimatedBackdrop.new()
+	backdrop.mode = "layer1"
+	backdrop.z_index = -5
+	add_child(backdrop)
 
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -283,9 +282,8 @@ func _build_atlas_modal() -> void:
 
 
 func _refresh() -> void:
-	var bg_path := "res://assets/art/backgrounds/layer1_city_bg.png" if selected_layer == 1 else "res://assets/art/backgrounds/layer2_gothic_ruins_bg.png"
-	if ResourceLoader.exists(bg_path):
-		bg_rect.texture = load(bg_path)
+	if backdrop != null:
+		backdrop.configure("layer1" if selected_layer == 1 else "layer2")
 
 	hc_pill_lbl.text = str(GameState.hc)
 	lv_pill_lbl.text = "Lv.%d" % GameState.level

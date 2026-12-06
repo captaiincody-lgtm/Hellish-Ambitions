@@ -12,13 +12,10 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
-	var bg := TextureRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	if ResourceLoader.exists("res://assets/art/backgrounds/title_gates_bg.png"):
-		bg.texture = load("res://assets/art/backgrounds/title_gates_bg.png")
-	add_child(bg)
+	var backdrop := AnimatedBackdrop.new()
+	backdrop.mode = "title"
+	backdrop.z_index = -5
+	add_child(backdrop)
 
 	var grad := ColorRect.new()
 	grad.set_anchors_preset(Control.PRESET_FULL_RECT)

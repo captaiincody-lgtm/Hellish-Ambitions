@@ -52,10 +52,15 @@ const SPRITE_PATHS := {
 	"gothic_gargoyle": "res://assets/art/sprites/gothic_gargoyle.svg",
 	"cinder_brute": "res://assets/art/sprites/cinder_brute.svg",
 	"iron_raider": "res://assets/art/sprites/iron_raider.svg",
-	"spire_warden": "res://assets/art/sprites/spire_warden.svg"
+	"spire_warden": "res://assets/art/sprites/spire_warden.svg",
+	"npc_vex": "res://assets/art/sprites/npc_vex.svg",
+	"npc_bram": "res://assets/art/sprites/npc_bram.svg",
+	"npc_mirella": "res://assets/art/sprites/npc_mirella.svg",
+	"npc_krag": "res://assets/art/sprites/npc_krag.svg"
 }
 
 const HUMANOID_KEYS := ["neil_base", "neil_armored", "socia"]
+const NPC_KEYS := ["npc_vex", "npc_bram", "npc_mirella", "npc_krag"]
 
 const TARGET_HEIGHTS := {
 	"neil": 152.0,
@@ -70,7 +75,11 @@ const TARGET_HEIGHTS := {
 	"gothic_gargoyle": 148.0,
 	"cinder_brute": 172.0,
 	"iron_raider": 144.0,
-	"spire_warden": 194.0
+	"spire_warden": 194.0,
+	"npc_vex": 134.0,
+	"npc_bram": 142.0,
+	"npc_mirella": 132.0,
+	"npc_krag": 134.0
 }
 
 
@@ -121,6 +130,8 @@ func _rebuild_rig() -> void:
 
 	if _active_sprite_key in HUMANOID_KEYS:
 		_build_humanoid_skeleton_rig(_active_sprite_key)
+	elif _active_sprite_key in NPC_KEYS:
+		_build_npc_skeleton_rig(_active_sprite_key)
 	else:
 		_build_monster_skeleton_rig(_active_sprite_key)
 
@@ -459,7 +470,7 @@ func _build_humanoid_animations(
 	_anim_player.add_animation_library(&"", lib)
 
 
-# ---------------- MONSTER DEFORMABLE SKELETON2D + POLYGON2D RIG ----------------
+# ---------------- SPECIES-SPECIFIC ARTICULATED MONSTER SKELETON2D RIGS ----------------
 
 func _build_monster_skeleton_rig(key: String) -> void:
 	var tex := _load_tex(SPRITE_PATHS.get(key, SPRITE_PATHS["hellrat"]))
@@ -469,85 +480,509 @@ func _build_monster_skeleton_rig(key: String) -> void:
 	var tw := float(tex.get_width())
 	var th := float(tex.get_height())
 	var fit := target_h / maxf(1.0, th)
-	var draw_w := tw * fit
-	var draw_h := th * fit
-	var is_flying := (rig_type == "hell_gull" or rig_type == "gothic_gargoyle")
+	var dw := tw * fit
+	var dh := th * fit
 
+	if rig_type in ["hell_gull", "gothic_gargoyle"]:
+		_build_flying_monster_rig(tex, dw, dh)
+	elif rig_type in ["hellrat", "hell_raccoon", "ash_hound"]:
+		_build_quadruped_monster_rig(tex, dw, dh)
+	elif rig_type in ["cinder_brute", "spire_warden"]:
+		_build_juggernaut_monster_rig(tex, dw, dh)
+	else:
+		_build_biped_monster_rig(tex, dw, dh)
+
+
+func _build_flying_monster_rig(tex: Texture2D, dw: float, dh: float) -> void:
+	# 5-Bone Winged Flyer (Core -> BackWing, FrontWing, Head, Talons) with real deformable wingbeats!
+	var y_off := -66.0
 	_skeleton = Skeleton2D.new()
 	_skeleton.name = "Skeleton2D"
 	_rig_root.add_child(_skeleton)
 
-	var base_y := -draw_h * 0.25 if not is_flying else -draw_h * 0.78
-	var root_p := Vector2(-draw_w * 0.08, base_y)
-	var body_p := Vector2(draw_w * 0.04, base_y - draw_h * 0.26)
-	var head_p := Vector2(draw_w * 0.26, base_y - draw_h * 0.42)
+	var core_p := Vector2(0.0, -dh * 0.45 + y_off)
+	var bw_tip := Vector2(-dw * 0.42, -dh * 0.86 + y_off)
+	var fw_tip := Vector2(dw * 0.24, -dh * 0.88 + y_off)
+	var head_p := Vector2(dw * 0.34, -dh * 0.40 + y_off)
+	var tal_p := Vector2(dw * 0.08, -dh * 0.08 + y_off)
 
-	var b_root := _make_bone("Root", root_p, (body_p - root_p).length(), (body_p - root_p).angle())
-	_skeleton.add_child(b_root)
-	var b_body := _make_bone("Body", body_p - root_p, (head_p - body_p).length(), (head_p - body_p).angle())
-	b_root.add_child(b_body)
-	var b_front := _make_bone("Front", head_p - body_p, draw_w * 0.24, 0.0)
-	b_body.add_child(b_front)
-
-	for b in [b_root, b_body, b_front]:
+	var b_core := _make_bone("Core", core_p, 16.0, 0.0)
+	_skeleton.add_child(b_core)
+	var b_bw := _make_bone("BackWing", Vector2(-dw * 0.08, -dh * 0.08), (bw_tip - core_p).length(), (bw_tip - core_p).angle())
+	var b_fw := _make_bone("FrontWing", Vector2(dw * 0.04, -dh * 0.08), (fw_tip - core_p).length(), (fw_tip - core_p).angle())
+	var b_head := _make_bone("Head", Vector2(dw * 0.14, 0.0), (head_p - core_p).length() * 0.6, 0.0)
+	var b_tal := _make_bone("Talons", Vector2(0.0, dh * 0.14), (tal_p - core_p).length() * 0.65, PI * 0.5)
+	for ch in [b_bw, b_fw, b_head, b_tal]:
+		b_core.add_child(ch)
+	for b in [b_core, b_bw, b_fw, b_head, b_tal]:
 		b.set_rest(b.transform)
 
-	var mesh_y_off := -62.0 if is_flying else 0.0
-	var mesh := _make_weighted_mesh("Mesh_Monster", tex, draw_w, draw_h, 6, 6, [
-		{"bone": b_root, "a": Vector2(-draw_w * 0.3, -draw_h * 0.1 + mesh_y_off), "b": root_p},
-		{"bone": b_body, "a": root_p, "b": body_p},
-		{"bone": b_front, "a": body_p, "b": head_p + Vector2(draw_w * 0.2, 0)}
-	], mesh_y_off)
+	var mesh := _make_weighted_mesh("Mesh_Flyer", tex, dw, dh, 8, 8, [
+		{"bone": b_core, "a": core_p + Vector2(-dw * 0.12, 0), "b": core_p + Vector2(dw * 0.12, 0)},
+		{"bone": b_bw, "a": core_p + Vector2(-dw * 0.08, -dh * 0.08), "b": bw_tip},
+		{"bone": b_fw, "a": core_p + Vector2(dw * 0.04, -dh * 0.08), "b": fw_tip},
+		{"bone": b_head, "a": core_p + Vector2(dw * 0.14, 0), "b": head_p},
+		{"bone": b_tal, "a": core_p + Vector2(0, dh * 0.14), "b": tal_p}
+	], y_off)
 	_rig_root.add_child(mesh)
 
 	_anim_player = AnimationPlayer.new()
 	_anim_player.name = "AnimationPlayer"
 	_rig_root.add_child(_anim_player)
 	var lib := AnimationLibrary.new()
-	var pr_p := NodePath("Skeleton2D/Root:position")
-	var pb_r := NodePath("Skeleton2D/Root/Body:rotation")
-	var pf_r := NodePath("Skeleton2D/Root/Body/Front:rotation")
+	var pc := NodePath("Skeleton2D/Core:position")
+	var pcr := NodePath("Skeleton2D/Core:rotation")
+	var pbw := NodePath("Skeleton2D/Core/BackWing:rotation")
+	var pfw := NodePath("Skeleton2D/Core/FrontWing:rotation")
+	var phd := NodePath("Skeleton2D/Core/Head:rotation")
+	var ptl := NodePath("Skeleton2D/Core/Talons:rotation")
 
-	# Monster Idle
+	# Hover Idle with full beating wings!
 	var a_idle := Animation.new()
-	a_idle.length = 0.9
+	a_idle.length = 0.68
 	a_idle.loop_mode = Animation.LOOP_LINEAR
-	if is_flying:
-		_add_track(a_idle, pr_p, [[0.0, root_p + Vector2(0, -10)], [0.45, root_p + Vector2(0, 10)], [0.9, root_p + Vector2(0, -10)]])
-		_add_track(a_idle, pb_r, [[0.0, -0.08], [0.45, 0.10], [0.9, -0.08]])
-	else:
-		_add_track(a_idle, pr_p, [[0.0, root_p], [0.45, root_p + Vector2(0, 5)], [0.9, root_p]])
-		_add_track(a_idle, pb_r, [[0.0, 0.0], [0.45, 0.06], [0.9, 0.0]])
+	_add_track(a_idle, pc, [[0.0, core_p + Vector2(0, -10)], [0.34, core_p + Vector2(0, 12)], [0.68, core_p + Vector2(0, -10)]])
+	_add_track(a_idle, pbw, [[0.0, -0.42], [0.34, 0.48], [0.68, -0.42]])
+	_add_track(a_idle, pfw, [[0.0, 0.38], [0.34, -0.44], [0.68, 0.38]])
+	_add_track(a_idle, ptl, [[0.0, -0.18], [0.34, 0.22], [0.68, -0.18]])
 	lib.add_animation(&"idle", a_idle)
 
-	# Monster Run / Swoop
+	# Aggressive Flight Swoop Run
 	var a_run := Animation.new()
 	a_run.length = 0.46
 	a_run.loop_mode = Animation.LOOP_LINEAR
-	if is_flying:
-		_add_track(a_run, pr_p, [[0.0, root_p + Vector2(0, -12)], [0.23, root_p + Vector2(0, 8)], [0.46, root_p + Vector2(0, -12)]])
-		_add_track(a_run, pb_r, [[0.0, 0.14], [0.23, -0.08], [0.46, 0.14]])
-	else:
-		_add_track(a_run, pr_p, [[0.0, root_p + Vector2(0, -10)], [0.23, root_p + Vector2(0, 4)], [0.46, root_p + Vector2(0, -10)]])
-		_add_track(a_run, pb_r, [[0.0, 0.14], [0.23, -0.06], [0.46, 0.14]])
-		_add_track(a_run, pf_r, [[0.0, -0.10], [0.23, 0.08], [0.46, -0.10]])
+	_add_track(a_run, pc, [[0.0, core_p + Vector2(0, -12)], [0.23, core_p + Vector2(0, 10)], [0.46, core_p + Vector2(0, -12)]])
+	_add_track(a_run, pcr, [[0.0, 0.14], [0.23, 0.04], [0.46, 0.14]])
+	_add_track(a_run, pbw, [[0.0, -0.56], [0.23, 0.56], [0.46, -0.56]])
+	_add_track(a_run, pfw, [[0.0, 0.48], [0.23, -0.52], [0.46, 0.48]])
+	_add_track(a_run, ptl, [[0.0, -0.25], [0.23, 0.20], [0.46, -0.25]])
 	lib.add_animation(&"run", a_run)
 
-	# Monster Attack (Crouch anticipation -> Fierce lunge / aerial dive!)
+	# Steep Aerial Dive-Bomb Attack!
 	var a_atk := Animation.new()
-	a_atk.length = 0.34
-	var dive_off := Vector2(36, 44) if is_flying else Vector2(34, -4)
-	_add_track(a_atk, pr_p, [[0.0, root_p + Vector2(-12, 4)], [0.12, root_p + dive_off], [0.34, root_p]])
-	_add_track(a_atk, pb_r, [[0.0, -0.18], [0.12, 0.28], [0.34, 0.0]])
-	_add_track(a_atk, pf_r, [[0.0, -0.14], [0.12, 0.24], [0.34, 0.0]])
+	a_atk.length = 0.40
+	_add_track(a_atk, pc, [[0.0, core_p + Vector2(-14, -22)], [0.16, core_p + Vector2(46, 56)], [0.40, core_p]])
+	_add_track(a_atk, pcr, [[0.0, -0.22], [0.16, 0.36], [0.40, 0.0]])
+	_add_track(a_atk, pbw, [[0.0, -0.62], [0.16, 0.52], [0.40, 0.0]])
+	_add_track(a_atk, pfw, [[0.0, 0.55], [0.16, -0.45], [0.40, 0.0]])
+	_add_track(a_atk, phd, [[0.0, -0.15], [0.16, 0.26], [0.40, 0.0]])
+	_add_track(a_atk, ptl, [[0.0, -0.35], [0.16, 0.45], [0.40, 0.0]])
 	lib.add_animation(&"attack", a_atk)
 
 	var a_hurt := Animation.new()
 	a_hurt.length = 0.22
-	_add_track(a_hurt, pr_p, [[0.0, root_p + Vector2(-12, 0)], [0.22, root_p]])
-	_add_track(a_hurt, pb_r, [[0.0, -0.22], [0.22, 0.0]])
+	_add_track(a_hurt, pc, [[0.0, core_p + Vector2(-16, -8)], [0.22, core_p]])
+	_add_track(a_hurt, pcr, [[0.0, -0.28], [0.22, 0.0]])
 	lib.add_animation(&"hurt", a_hurt)
 
+	_anim_player.add_animation_library(&"", lib)
+
+
+func _build_quadruped_monster_rig(tex: Texture2D, dw: float, dh: float) -> void:
+	# 6-Bone Quadruped Beast (Pelvis -> Tail, RearLeg, Spine -> Head, FrontPaw)
+	_skeleton = Skeleton2D.new()
+	_skeleton.name = "Skeleton2D"
+	_rig_root.add_child(_skeleton)
+
+	var pelv_p := Vector2(-dw * 0.14, -dh * 0.36)
+	var tail_tip := Vector2(-dw * 0.46, -dh * 0.54)
+	var rear_foot := Vector2(-dw * 0.24, -dh * 0.04)
+	var spine_p := Vector2(dw * 0.12, -dh * 0.44)
+	var head_tip := Vector2(dw * 0.44, -dh * 0.46)
+	var front_paw := Vector2(dw * 0.28, -dh * 0.06)
+
+	var b_pelv := _make_bone("Pelvis", pelv_p, 16.0, 0.0)
+	_skeleton.add_child(b_pelv)
+	var b_tail := _make_bone("Tail", Vector2(-dw * 0.08, -dh * 0.04), (tail_tip - pelv_p).length(), (tail_tip - pelv_p).angle())
+	var b_rleg := _make_bone("RearLeg", Vector2(-dw * 0.04, dh * 0.06), (rear_foot - pelv_p).length(), (rear_foot - pelv_p).angle())
+	var b_spine := _make_bone("Spine", spine_p - pelv_p, (spine_p - pelv_p).length(), (spine_p - pelv_p).angle())
+	b_pelv.add_child(b_tail)
+	b_pelv.add_child(b_rleg)
+	b_pelv.add_child(b_spine)
+	var b_head := _make_bone("Head", Vector2(dw * 0.12, -dh * 0.04), (head_tip - spine_p).length() * 0.75, 0.0)
+	var b_fpaw := _make_bone("FrontPaw", Vector2(dw * 0.06, dh * 0.08), (front_paw - spine_p).length(), (front_paw - spine_p).angle())
+	b_spine.add_child(b_head)
+	b_spine.add_child(b_fpaw)
+
+	for b in [b_pelv, b_tail, b_rleg, b_spine, b_head, b_fpaw]:
+		b.set_rest(b.transform)
+
+	var mesh := _make_weighted_mesh("Mesh_Quad", tex, dw, dh, 8, 7, [
+		{"bone": b_pelv, "a": pelv_p + Vector2(-dw * 0.08, 0), "b": spine_p},
+		{"bone": b_tail, "a": pelv_p + Vector2(-dw * 0.10, -dh * 0.04), "b": tail_tip},
+		{"bone": b_rleg, "a": pelv_p + Vector2(-dw * 0.04, dh * 0.06), "b": rear_foot},
+		{"bone": b_spine, "a": pelv_p, "b": spine_p + Vector2(dw * 0.10, -dh * 0.04)},
+		{"bone": b_head, "a": spine_p + Vector2(dw * 0.12, -dh * 0.04), "b": head_tip},
+		{"bone": b_fpaw, "a": spine_p + Vector2(dw * 0.06, dh * 0.08), "b": front_paw}
+	])
+	_rig_root.add_child(mesh)
+
+	_anim_player = AnimationPlayer.new()
+	_anim_player.name = "AnimationPlayer"
+	_rig_root.add_child(_anim_player)
+	var lib := AnimationLibrary.new()
+	var pp := NodePath("Skeleton2D/Pelvis:position")
+	var pr := NodePath("Skeleton2D/Pelvis:rotation")
+	var pt := NodePath("Skeleton2D/Pelvis/Tail:rotation")
+	var prl := NodePath("Skeleton2D/Pelvis/RearLeg:rotation")
+	var ps := NodePath("Skeleton2D/Pelvis/Spine:rotation")
+	var ph := NodePath("Skeleton2D/Pelvis/Spine/Head:rotation")
+	var pfp := NodePath("Skeleton2D/Pelvis/Spine/FrontPaw:rotation")
+
+	# Idle breathing + tail twitch!
+	var a_idle := Animation.new()
+	a_idle.length = 0.85
+	a_idle.loop_mode = Animation.LOOP_LINEAR
+	_add_track(a_idle, pp, [[0.0, pelv_p], [0.42, pelv_p + Vector2(0, 4)], [0.85, pelv_p]])
+	_add_track(a_idle, pt, [[0.0, -0.22], [0.42, 0.28], [0.85, -0.22]])
+	_add_track(a_idle, ph, [[0.0, 0.0], [0.42, 0.08], [0.85, 0.0]])
+	lib.add_animation(&"idle", a_idle)
+
+	# Bounding Quadruped Gallop!
+	var a_run := Animation.new()
+	a_run.length = 0.42
+	a_run.loop_mode = Animation.LOOP_LINEAR
+	_add_track(a_run, pp, [[0.0, pelv_p + Vector2(0, -12)], [0.21, pelv_p + Vector2(0, 5)], [0.42, pelv_p + Vector2(0, -12)]])
+	_add_track(a_run, pr, [[0.0, -0.14], [0.21, 0.16], [0.42, -0.14]])
+	_add_track(a_run, ps, [[0.0, 0.20], [0.21, -0.18], [0.42, 0.20]])
+	_add_track(a_run, pt, [[0.0, 0.35], [0.21, -0.35], [0.42, 0.35]])
+	_add_track(a_run, prl, [[0.0, 0.45], [0.21, -0.45], [0.42, 0.45]])
+	_add_track(a_run, pfp, [[0.0, -0.50], [0.21, 0.42], [0.42, -0.50]])
+	lib.add_animation(&"run", a_run)
+
+	# Species-Distinct Attack (Raccoon double trash-claw swipe vs Rat/Hound coiled jaw lunge!)
+	var a_atk := Animation.new()
+	a_atk.length = 0.36
+	if rig_type == "hell_raccoon":
+		_add_track(a_atk, pp, [[0.0, pelv_p + Vector2(-6, 4)], [0.12, pelv_p + Vector2(18, -14)], [0.24, pelv_p + Vector2(24, -6)], [0.36, pelv_p]])
+		_add_track(a_atk, pr, [[0.0, -0.25], [0.12, -0.35], [0.24, 0.15], [0.36, 0.0]])
+		_add_track(a_atk, pfp, [[0.0, -0.65], [0.12, 0.55], [0.22, -0.45], [0.28, 0.58], [0.36, 0.0]])
+		_add_track(a_atk, pt, [[0.0, 0.40], [0.18, -0.45], [0.36, 0.0]])
+	else:
+		_add_track(a_atk, pp, [[0.0, pelv_p + Vector2(-14, 8)], [0.14, pelv_p + Vector2(36, -12)], [0.36, pelv_p]])
+		_add_track(a_atk, ps, [[0.0, -0.24], [0.14, 0.32], [0.36, 0.0]])
+		_add_track(a_atk, ph, [[0.0, -0.22], [0.14, 0.36], [0.36, 0.0]])
+		_add_track(a_atk, pfp, [[0.0, -0.40], [0.14, 0.55], [0.36, 0.0]])
+		_add_track(a_atk, pt, [[0.0, -0.40], [0.14, 0.50], [0.36, 0.0]])
+	lib.add_animation(&"attack", a_atk)
+
+	var a_hurt := Animation.new()
+	a_hurt.length = 0.22
+	_add_track(a_hurt, pp, [[0.0, pelv_p + Vector2(-14, -4)], [0.22, pelv_p]])
+	_add_track(a_hurt, ps, [[0.0, -0.26], [0.22, 0.0]])
+	lib.add_animation(&"hurt", a_hurt)
+	_anim_player.add_animation_library(&"", lib)
+
+
+func _build_biped_monster_rig(tex: Texture2D, dw: float, dh: float) -> void:
+	# 7-Bone Bipedal Werewolf / Alpha / Raider Rig (Hip -> Tail, BackLeg, FrontLeg, Torso -> Head, ClawArm)
+	_skeleton = Skeleton2D.new()
+	_skeleton.name = "Skeleton2D"
+	_rig_root.add_child(_skeleton)
+
+	var hip_p := Vector2(-dw * 0.04, -dh * 0.36)
+	var torso_p := Vector2(dw * 0.04, -dh * 0.68)
+	var head_p := Vector2(dw * 0.24, -dh * 0.84)
+	var claw_p := Vector2(dw * 0.42, -dh * 0.44)
+	var tail_p := Vector2(-dw * 0.40, -dh * 0.44)
+	var bleg_p := Vector2(-dw * 0.22, -dh * 0.04)
+	var fleg_p := Vector2(dw * 0.20, -dh * 0.04)
+
+	var b_hip := _make_bone("Hip", hip_p, 16.0, -PI * 0.5)
+	_skeleton.add_child(b_hip)
+	var b_torso := _make_bone("Torso", Vector2.ZERO, (torso_p - hip_p).length(), (torso_p - hip_p).angle())
+	var b_tail := _make_bone("Tail", Vector2(-dw * 0.12, 0.0), (tail_p - hip_p).length(), (tail_p - hip_p).angle())
+	var b_bleg := _make_bone("BackLeg", Vector2(-dw * 0.08, dh * 0.04), (bleg_p - hip_p).length(), (bleg_p - hip_p).angle())
+	var b_fleg := _make_bone("FrontLeg", Vector2(dw * 0.08, dh * 0.04), (fleg_p - hip_p).length(), (fleg_p - hip_p).angle())
+	for ch in [b_torso, b_tail, b_bleg, b_fleg]:
+		b_hip.add_child(ch)
+	var b_head := _make_bone("Head", torso_p - hip_p, (head_p - torso_p).length(), (head_p - torso_p).angle())
+	var b_arm := _make_bone("ClawArm", Vector2(dw * 0.12, -dh * 0.20), (claw_p - torso_p).length(), (claw_p - torso_p).angle())
+	b_torso.add_child(b_head)
+	b_torso.add_child(b_arm)
+
+	for b in [b_hip, b_torso, b_tail, b_bleg, b_fleg, b_head, b_arm]:
+		b.set_rest(b.transform)
+
+	var mesh := _make_weighted_mesh("Mesh_Biped", tex, dw, dh, 8, 8, [
+		{"bone": b_hip, "a": hip_p, "b": hip_p + Vector2(0, -dh * 0.08)},
+		{"bone": b_torso, "a": hip_p, "b": torso_p},
+		{"bone": b_head, "a": torso_p, "b": head_p},
+		{"bone": b_arm, "a": torso_p + Vector2(dw * 0.08, dh * 0.10), "b": claw_p},
+		{"bone": b_tail, "a": hip_p + Vector2(-dw * 0.12, 0), "b": tail_p},
+		{"bone": b_bleg, "a": hip_p + Vector2(-dw * 0.08, dh * 0.04), "b": bleg_p},
+		{"bone": b_fleg, "a": hip_p + Vector2(dw * 0.08, dh * 0.04), "b": fleg_p}
+	])
+	_rig_root.add_child(mesh)
+
+	_anim_player = AnimationPlayer.new()
+	_anim_player.name = "AnimationPlayer"
+	_rig_root.add_child(_anim_player)
+	var lib := AnimationLibrary.new()
+	var ph := NodePath("Skeleton2D/Hip:position")
+	var pt := NodePath("Skeleton2D/Hip/Torso:rotation")
+	var phd := NodePath("Skeleton2D/Hip/Torso/Head:rotation")
+	var pa := NodePath("Skeleton2D/Hip/Torso/ClawArm:rotation")
+	var ptl := NodePath("Skeleton2D/Hip/Tail:rotation")
+	var pbl := NodePath("Skeleton2D/Hip/BackLeg:rotation")
+	var pfl := NodePath("Skeleton2D/Hip/FrontLeg:rotation")
+
+	# Predatory Breathing Idle
+	var a_idle := Animation.new()
+	a_idle.length = 0.9
+	a_idle.loop_mode = Animation.LOOP_LINEAR
+	_add_track(a_idle, ph, [[0.0, hip_p], [0.45, hip_p + Vector2(0, 5)], [0.9, hip_p]])
+	_add_track(a_idle, pt, [[0.0, 0.0], [0.45, 0.08], [0.9, 0.0]])
+	_add_track(a_idle, pa, [[0.0, -0.06], [0.45, 0.10], [0.9, -0.06]])
+	_add_track(a_idle, ptl, [[0.0, -0.20], [0.45, 0.24], [0.9, -0.20]])
+	lib.add_animation(&"idle", a_idle)
+
+	# Predatory Stalking Sprint!
+	var a_run := Animation.new()
+	a_run.length = 0.50
+	a_run.loop_mode = Animation.LOOP_LINEAR
+	_add_track(a_run, ph, [[0.0, hip_p + Vector2(0, -8)], [0.13, hip_p + Vector2(0, 5)], [0.25, hip_p + Vector2(0, -8)], [0.38, hip_p + Vector2(0, 5)], [0.50, hip_p + Vector2(0, -8)]])
+	_add_track(a_run, pt, [[0.0, 0.18], [0.25, 0.24], [0.50, 0.18]])
+	_add_track(a_run, pbl, [[0.0, -0.48], [0.25, 0.48], [0.50, -0.48]])
+	_add_track(a_run, pfl, [[0.0, 0.48], [0.25, -0.48], [0.50, 0.48]])
+	_add_track(a_run, pa, [[0.0, -0.35], [0.25, 0.35], [0.50, -0.35]])
+	_add_track(a_run, ptl, [[0.0, 0.30], [0.25, -0.30], [0.50, 0.30]])
+	lib.add_animation(&"run", a_run)
+
+	# Fierce Claw-Rend / Valkra Alpha Lunge!
+	var a_atk := Animation.new()
+	a_atk.length = 0.38
+	_add_track(a_atk, ph, [[0.0, hip_p + Vector2(-12, 6)], [0.14, hip_p + Vector2(36, -6)], [0.38, hip_p]])
+	_add_track(a_atk, pt, [[0.0, -0.24], [0.14, 0.32], [0.38, 0.0]])
+	_add_track(a_atk, phd, [[0.0, -0.18], [0.14, 0.22], [0.38, 0.0]])
+	_add_track(a_atk, pa, [[0.0, -0.82], [0.14, 0.72], [0.38, 0.0]])
+	_add_track(a_atk, pfl, [[0.0, -0.25], [0.14, 0.35], [0.38, 0.0]])
+	lib.add_animation(&"attack", a_atk)
+
+	var a_hurt := Animation.new()
+	a_hurt.length = 0.22
+	_add_track(a_hurt, ph, [[0.0, hip_p + Vector2(-14, 2)], [0.22, hip_p]])
+	_add_track(a_hurt, pt, [[0.0, -0.26], [0.22, 0.0]])
+	lib.add_animation(&"hurt", a_hurt)
+	_anim_player.add_animation_library(&"", lib)
+
+
+func _build_juggernaut_monster_rig(tex: Texture2D, dw: float, dh: float) -> void:
+	# 6-Bone Heavy Gothic Juggernaut (Cinder Brute / Spire Warden) with massive overhead weapon swing!
+	_skeleton = Skeleton2D.new()
+	_skeleton.name = "Skeleton2D"
+	_rig_root.add_child(_skeleton)
+
+	var hip_p := Vector2(-dw * 0.02, -dh * 0.34)
+	var torso_p := Vector2(dw * 0.02, -dh * 0.70)
+	var head_p := Vector2(dw * 0.08, -dh * 0.90)
+	var weap_p := Vector2(dw * 0.44, -dh * 0.74)
+	var bleg_p := Vector2(-dw * 0.20, -dh * 0.04)
+	var fleg_p := Vector2(dw * 0.18, -dh * 0.04)
+
+	var b_hip := _make_bone("Hip", hip_p, 18.0, -PI * 0.5)
+	_skeleton.add_child(b_hip)
+	var b_torso := _make_bone("Torso", Vector2.ZERO, (torso_p - hip_p).length(), (torso_p - hip_p).angle())
+	var b_bleg := _make_bone("BackLeg", Vector2(-dw * 0.10, dh * 0.04), (bleg_p - hip_p).length(), (bleg_p - hip_p).angle())
+	var b_fleg := _make_bone("FrontLeg", Vector2(dw * 0.10, dh * 0.04), (fleg_p - hip_p).length(), (fleg_p - hip_p).angle())
+	for ch in [b_torso, b_bleg, b_fleg]:
+		b_hip.add_child(ch)
+	var b_head := _make_bone("Head", torso_p - hip_p, (head_p - torso_p).length(), (head_p - torso_p).angle())
+	var b_weap := _make_bone("WeaponArm", Vector2(dw * 0.16, -dh * 0.18), (weap_p - torso_p).length(), (weap_p - torso_p).angle())
+	b_torso.add_child(b_head)
+	b_torso.add_child(b_weap)
+
+	for b in [b_hip, b_torso, b_bleg, b_fleg, b_head, b_weap]:
+		b.set_rest(b.transform)
+
+	var mesh := _make_weighted_mesh("Mesh_Juggernaut", tex, dw, dh, 8, 8, [
+		{"bone": b_hip, "a": hip_p, "b": hip_p + Vector2(0, -dh * 0.08)},
+		{"bone": b_torso, "a": hip_p, "b": torso_p},
+		{"bone": b_head, "a": torso_p, "b": head_p},
+		{"bone": b_weap, "a": torso_p + Vector2(dw * 0.16, dh * 0.12), "b": weap_p},
+		{"bone": b_bleg, "a": hip_p + Vector2(-dw * 0.10, dh * 0.04), "b": bleg_p},
+		{"bone": b_fleg, "a": hip_p + Vector2(dw * 0.10, dh * 0.04), "b": fleg_p}
+	])
+	_rig_root.add_child(mesh)
+
+	_anim_player = AnimationPlayer.new()
+	_anim_player.name = "AnimationPlayer"
+	_rig_root.add_child(_anim_player)
+	var lib := AnimationLibrary.new()
+	var ph := NodePath("Skeleton2D/Hip:position")
+	var pt := NodePath("Skeleton2D/Hip/Torso:rotation")
+	var pw := NodePath("Skeleton2D/Hip/Torso/WeaponArm:rotation")
+	var pbl := NodePath("Skeleton2D/Hip/BackLeg:rotation")
+	var pfl := NodePath("Skeleton2D/Hip/FrontLeg:rotation")
+
+	var a_idle := Animation.new()
+	a_idle.length = 1.15
+	a_idle.loop_mode = Animation.LOOP_LINEAR
+	_add_track(a_idle, ph, [[0.0, hip_p], [0.58, hip_p + Vector2(0, 6)], [1.15, hip_p]])
+	_add_track(a_idle, pw, [[0.0, -0.08], [0.58, 0.08], [1.15, -0.08]])
+	lib.add_animation(&"idle", a_idle)
+
+	# Heavy Earth-Shaking Stomp Walk
+	var a_run := Animation.new()
+	a_run.length = 0.72
+	a_run.loop_mode = Animation.LOOP_LINEAR
+	_add_track(a_run, ph, [[0.0, hip_p + Vector2(0, -6)], [0.18, hip_p + Vector2(0, 7)], [0.36, hip_p + Vector2(0, -6)], [0.54, hip_p + Vector2(0, 7)], [0.72, hip_p + Vector2(0, -6)]])
+	_add_track(a_run, pt, [[0.0, 0.12], [0.36, -0.06], [0.72, 0.12]])
+	_add_track(a_run, pbl, [[0.0, -0.36], [0.36, 0.36], [0.72, -0.36]])
+	_add_track(a_run, pfl, [[0.0, 0.36], [0.36, -0.36], [0.72, 0.36]])
+	_add_track(a_run, pw, [[0.0, -0.22], [0.36, 0.22], [0.72, -0.22]])
+	lib.add_animation(&"run", a_run)
+
+	# Menacing Overhead Halberd/Club Slam!
+	var a_atk := Animation.new()
+	a_atk.length = 0.44
+	_add_track(a_atk, ph, [[0.0, hip_p + Vector2(-10, -4)], [0.18, hip_p + Vector2(28, 10)], [0.44, hip_p]])
+	_add_track(a_atk, pt, [[0.0, -0.26], [0.18, 0.34], [0.44, 0.0]])
+	_add_track(a_atk, pw, [[0.0, -0.88], [0.18, 0.92], [0.44, 0.0]])
+	lib.add_animation(&"attack", a_atk)
+
+	var a_hurt := Animation.new()
+	a_hurt.length = 0.22
+	_add_track(a_hurt, ph, [[0.0, hip_p + Vector2(-10, 2)], [0.22, hip_p]])
+	_add_track(a_hurt, pt, [[0.0, -0.20], [0.22, 0.0]])
+	lib.add_animation(&"hurt", a_hurt)
+	_anim_player.add_animation_library(&"", lib)
+
+
+# ---------------- ANIMATED SANCTUARY NPC SPECIALIST RIGS ----------------
+
+func _build_npc_skeleton_rig(key: String) -> void:
+	var tex := _load_tex(SPRITE_PATHS[key])
+	if tex == null:
+		return
+	var target_h: float = float(TARGET_HEIGHTS.get(key, 134.0))
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var fit := target_h / maxf(1.0, th)
+	var dw := tw * fit
+	var dh := th * fit
+
+	_skeleton = Skeleton2D.new()
+	_skeleton.name = "Skeleton2D"
+	_rig_root.add_child(_skeleton)
+
+	var hip_p := Vector2(0.0, -dh * 0.34)
+	var torso_p := Vector2(0.0, -dh * 0.64)
+	var head_p := Vector2(0.0, -dh * 0.90)
+	var arm_p := Vector2(dw * 0.40, -dh * 0.54)
+	var leg_p := Vector2(0.0, -dh * 0.04)
+
+	var b_hip := _make_bone("Hip", hip_p, 14.0, -PI * 0.5)
+	_skeleton.add_child(b_hip)
+	var b_torso := _make_bone("Torso", Vector2.ZERO, (torso_p - hip_p).length(), (torso_p - hip_p).angle())
+	var b_legs := _make_bone("Legs", Vector2(0, dh * 0.06), (leg_p - hip_p).length(), PI * 0.5)
+	b_hip.add_child(b_torso)
+	b_hip.add_child(b_legs)
+	var b_head := _make_bone("Head", torso_p - hip_p, (head_p - torso_p).length(), -PI * 0.5)
+	var b_arm := _make_bone("WorkArm", Vector2(dw * 0.12, -dh * 0.16), (arm_p - torso_p).length(), 0.0)
+	b_torso.add_child(b_head)
+	b_torso.add_child(b_arm)
+
+	for b in [b_hip, b_torso, b_legs, b_head, b_arm]:
+		b.set_rest(b.transform)
+
+	var mesh := _make_weighted_mesh("Mesh_NPC", tex, dw, dh, 7, 8, [
+		{"bone": b_legs, "a": hip_p + Vector2(0, dh * 0.06), "b": leg_p},
+		{"bone": b_torso, "a": hip_p, "b": torso_p},
+		{"bone": b_head, "a": torso_p, "b": head_p},
+		{"bone": b_arm, "a": torso_p + Vector2(dw * 0.12, dh * 0.14), "b": arm_p}
+	])
+	_rig_root.add_child(mesh)
+
+	# Unique Live Work GPUParticles2D per Specialist!
+	var gpu := GPUParticles2D.new()
+	gpu.position = arm_p + Vector2(10.0, -10.0)
+	gpu.amount = 14
+	gpu.lifetime = 0.75
+	gpu.emitting = true
+	var g := Gradient.new()
+	g.set_color(0, Color.WHITE)
+	g.set_color(1, Color(1, 1, 1, 0))
+	var dt := GradientTexture2D.new()
+	dt.gradient = g
+	dt.width = 18
+	dt.height = 18
+	dt.fill = GradientTexture2D.FILL_RADIAL
+	dt.fill_from = Vector2(0.5, 0.5)
+	dt.fill_to = Vector2(0.5, 0.0)
+	gpu.texture = dt
+	var cm := CanvasItemMaterial.new()
+	cm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	gpu.material = cm
+
+	var pm := ParticleProcessMaterial.new()
+	if key == "npc_mirella":
+		# Rising glowing emerald alchemy bubbles!
+		pm.direction = Vector3(0.0, -1.0, 0.0)
+		pm.spread = 25.0
+		pm.initial_velocity_min = 24.0
+		pm.initial_velocity_max = 65.0
+		pm.gravity = Vector3(0.0, -35.0, 0.0)
+		pm.scale_min = 0.30
+		pm.scale_max = 0.65
+		pm.color = Color(0.32, 0.96, 0.56, 0.90)
+	elif key == "npc_krag":
+		# Wild sizzling bomb fuse sparks!
+		pm.direction = Vector3(0.4, -1.0, 0.0)
+		pm.spread = 85.0
+		pm.initial_velocity_min = 55.0
+		pm.initial_velocity_max = 135.0
+		pm.gravity = Vector3(0.0, 260.0, 0.0)
+		pm.scale_min = 0.22
+		pm.scale_max = 0.52
+		pm.color = Color(1.0, 0.75, 0.18, 0.95)
+	else:
+		# Vex & Bram — hot orange/gold forge hammer sparks!
+		pm.direction = Vector3(0.6, -0.7, 0.0)
+		pm.spread = 65.0
+		pm.initial_velocity_min = 45.0
+		pm.initial_velocity_max = 120.0
+		pm.gravity = Vector3(0.0, 240.0, 0.0)
+		pm.scale_min = 0.20
+		pm.scale_max = 0.48
+		pm.color = Color(1.0, 0.48, 0.16, 0.92)
+	gpu.process_material = pm
+	_rig_root.add_child(gpu)
+
+	_anim_player = AnimationPlayer.new()
+	_anim_player.name = "AnimationPlayer"
+	_rig_root.add_child(_anim_player)
+	var lib := AnimationLibrary.new()
+	var ph := NodePath("Skeleton2D/Hip:position")
+	var pt := NodePath("Skeleton2D/Hip/Torso:rotation")
+	var phd := NodePath("Skeleton2D/Hip/Torso/Head:rotation")
+	var pa := NodePath("Skeleton2D/Hip/Torso/WorkArm:rotation")
+
+	# Looping bespoke idle/work animation per NPC!
+	var a_work := Animation.new()
+	a_work.loop_mode = Animation.LOOP_LINEAR
+	if key in ["npc_vex", "npc_bram"]:
+		# Rhythmic forge/wrench hammering!
+		a_work.length = 0.85 if key == "npc_vex" else 1.10
+		var m := a_work.length * 0.42
+		var h2 := a_work.length * 0.62
+		_add_track(a_work, ph, [[0.0, hip_p], [m, hip_p + Vector2(0, -4)], [h2, hip_p + Vector2(0, 6)], [a_work.length, hip_p]])
+		_add_track(a_work, pt, [[0.0, -0.06], [m, -0.14], [h2, 0.18], [a_work.length, -0.06]])
+		_add_track(a_work, pa, [[0.0, -0.25], [m, -0.62], [h2, 0.52], [a_work.length, -0.25]])
+	elif key == "npc_mirella":
+		# Gentle bubbling flask swirl & curious head tilt!
+		a_work.length = 1.4
+		_add_track(a_work, ph, [[0.0, hip_p], [0.7, hip_p + Vector2(0, 4)], [1.4, hip_p]])
+		_add_track(a_work, phd, [[0.0, -0.08], [0.7, 0.10], [1.4, -0.08]])
+		_add_track(a_work, pa, [[0.0, -0.18], [0.35, 0.18], [0.7, -0.18], [1.05, 0.18], [1.4, -0.18]])
+	else:
+		# Krag excitedly bouncing & tossing his sizzling bomb!
+		a_work.length = 0.70
+		_add_track(a_work, ph, [[0.0, hip_p], [0.35, hip_p + Vector2(0, -8)], [0.70, hip_p]])
+		_add_track(a_work, pt, [[0.0, -0.08], [0.35, 0.10], [0.70, -0.08]])
+		_add_track(a_work, phd, [[0.0, 0.08], [0.35, -0.12], [0.70, 0.08]])
+		_add_track(a_work, pa, [[0.0, 0.15], [0.35, -0.52], [0.70, 0.15]])
+	lib.add_animation(&"idle", a_work)
 	_anim_player.add_animation_library(&"", lib)
 
 

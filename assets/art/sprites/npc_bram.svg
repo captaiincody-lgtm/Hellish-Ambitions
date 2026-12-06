@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="384" viewBox="0 0 320 384">
+<defs>
+  <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f5ccb0"/>
+    <stop offset="100%" stop-color="#d49a78"/>
+  </linearGradient>
+  <linearGradient id="apron" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#9e6d47"/>
+    <stop offset="100%" stop-color="#5c3922"/>
+  </linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b0b4c0"/>
+    <stop offset="100%" stop-color="#535664"/>
+  </linearGradient>
+  <linearGradient id="coatDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#564a3e"/>
+    <stop offset="100%" stop-color="#2b2420"/>
+  </linearGradient>
+  <linearGradient id="glowGreen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#8affb0"/>
+    <stop offset="100%" stop-color="#1ca854"/>
+  </linearGradient>
+  <linearGradient id="glowRed" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ff8570"/>
+    <stop offset="100%" stop-color="#c9182b"/>
+  </linearGradient>
+</defs>
+
+  <path d="M104 256 L94 358 L144 358 L152 260 Z" fill="#2a2428" stroke="#120912" stroke-width="8"/>
+  <path d="M168 256 L178 358 L228 358 L214 260 Z" fill="#362f34" stroke="#120912" stroke-width="8"/>
+  <!-- Broad Muscular Torso & Leather Smith Apron -->
+  <path d="M84 256 L92 140 L228 140 L236 256 Z" fill="#46424a" stroke="#120912" stroke-width="9"/>
+  <path d="M112 262 L116 156 L204 156 L208 262 Z" fill="url(#apron)" stroke="#120912" stroke-width="7"/>
+  <!-- Studded Iron Pauldrons -->
+  <path d="M72 154 C84 118, 126 118, 134 154 L124 186 L78 184 Z" fill="url(#steel)" stroke="#120912" stroke-width="8"/>
+  <path d="M186 154 C194 118, 236 118, 248 154 L242 184 L196 186 Z" fill="url(#steel)" stroke="#120912" stroke-width="8"/>
+  <!-- Head & Salt-and-Pepper Beard -->
+  <circle cx="160" cy="108" r="44" fill="url(#skin)" stroke="#120912" stroke-width="8"/>
+  <path d="M116 102 C116 58, 204 58, 204 102 C192 80, 128 80, 116 102 Z" fill="#4c4b52" stroke="#120912" stroke-width="7"/>
+  <path d="M118 118 C122 158, 198 158, 202 118 C184 128, 136 128, 118 118 Z" fill="#6e6d75" stroke="#120912" stroke-width="7"/>
+  <circle cx="148" cy="106" r="5" fill="#120912"/>
+  <circle cx="178" cy="106" r="5" fill="#120912"/>
+  <!-- Heavy Forge Hammer -->
+  <path d="M214 176 L266 168 L268 202 L212 206 Z" fill="url(#skin)" stroke="#120912" stroke-width="8"/>
+  <rect x="254" y="100" width="16" height="114" rx="5" fill="#6b3e24" stroke="#120912" stroke-width="6"/>
+  <rect x="234" y="82" width="60" height="34" rx="6" fill="url(#steel)" stroke="#120912" stroke-width="7"/>
+
+</svg>
