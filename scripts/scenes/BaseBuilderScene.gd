@@ -11,6 +11,7 @@ var diorama_stage: Control
 var hc_lbl: Label
 var def_lbl: Label
 var raid_lbl: Label
+var loadout_title_lbl: Label
 var preview_rig: CharacterRig
 var preview_chips_box: GridContainer
 var tab_btns: Dictionary = {}
@@ -55,14 +56,17 @@ func _build_ui() -> void:
 
 	var hc_p := HellTheme.make_icon_pill(HellTheme.ICON_HC, "0", HellTheme.COL_GOLD, 15)
 	hc_lbl = hc_p.find_child("ValueLabel", true, false)
+	TooltipManager.bind_currency(hc_p, "hc")
 	hrow.add_child(hc_p)
 
 	var def_p := HellTheme.make_icon_pill(HellTheme.ICON_DEF, "DEF 0", HellTheme.COL_TOXIC, 15)
 	def_lbl = def_p.find_child("ValueLabel", true, false)
+	TooltipManager.bind_currency(def_p, "base_def")
 	hrow.add_child(def_p)
 
 	var raid_p := HellTheme.make_icon_pill(HellTheme.ICON_BOSS, "Threat 0%", HellTheme.COL_CRIMSON_BRIGHT, 14)
 	raid_lbl = raid_p.find_child("ValueLabel", true, false)
+	TooltipManager.bind_currency(raid_p, "raid_threat")
 	hrow.add_child(raid_p)
 
 	var sp := Control.new()
@@ -130,23 +134,24 @@ func _build_ui() -> void:
 	root_v.add_child(body)
 
 	var preview_panel := PanelContainer.new()
-	preview_panel.custom_minimum_size = Vector2(265, 0)
+	preview_panel.custom_minimum_size = Vector2(275, 0)
 	preview_panel.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.08, 0.04, 0.07, 0.94), HellTheme.COL_CRIMSON, 2, 10, 12, 8))
 	body.add_child(preview_panel)
 
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 6)
 	preview_panel.add_child(pv)
-	pv.add_child(HellTheme.make_label("NEIL LOADOUT", 14, HellTheme.COL_GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	loadout_title_lbl = HellTheme.make_label("NEIL LOADOUT  •  LV.1", 14, HellTheme.COL_GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	pv.add_child(loadout_title_lbl)
 
 	var rig_holder := Control.new()
-	rig_holder.custom_minimum_size = Vector2(220, 185)
+	rig_holder.custom_minimum_size = Vector2(220, 178)
 	pv.add_child(rig_holder)
 
 	preview_rig = CharacterRig.new()
 	preview_rig.rig_type = "neil"
-	preview_rig.scale = Vector2(1.12, 1.12)
-	preview_rig.position = Vector2(118, 174)
+	preview_rig.scale = Vector2(1.10, 1.10)
+	preview_rig.position = Vector2(122, 168)
 	rig_holder.add_child(preview_rig)
 
 	preview_chips_box = GridContainer.new()
@@ -175,12 +180,20 @@ func _make_cost_strip(hc_cost: int, mats: Dictionary) -> HFlowContainer:
 	flow.add_theme_constant_override("h_separation", 6)
 	flow.add_theme_constant_override("v_separation", 4)
 	var hc_ok := GameState.hc >= hc_cost
-	flow.add_child(HellTheme.make_icon_pill(HellTheme.ICON_HC, str(hc_cost), HellTheme.COL_GOLD if hc_ok else HellTheme.COL_CRIMSON_BRIGHT, 12))
+	var hc_pill := HellTheme.make_icon_pill(HellTheme.ICON_HC, str(hc_cost), HellTheme.COL_GOLD if hc_ok else HellTheme.COL_CRIMSON_BRIGHT, 12)
+	TooltipManager.bind_currency(hc_pill, "hc")
+	flow.add_child(hc_pill)
 	for k in mats.keys():
-		var m_name: String = GameData.MATERIALS[k]["name"]
+		var m_info: Dictionary = GameData.MATERIALS[k]
 		var have := GameState.get_material_count(k)
 		var need := int(mats[k])
-		var chip := HellTheme.make_stat_chip(m_name, "%d/%d" % [have, need], HellTheme.COL_TOXIC if have >= need else HellTheme.COL_CRIMSON_BRIGHT)
+		var chip := HellTheme.make_material_chip(
+			str(m_info.get("icon", "")),
+			str(m_info["name"]),
+			"%d/%d" % [have, need],
+			HellTheme.COL_TOXIC if have >= need else HellTheme.COL_CRIMSON_BRIGHT
+		)
+		TooltipManager.bind_material(chip, k)
 		flow.add_child(chip)
 	return flow
 
@@ -189,25 +202,31 @@ func _refresh() -> void:
 	hc_lbl.text = str(GameState.hc)
 	def_lbl.text = "DEF %d" % GameState.get_base_defense_rating()
 	raid_lbl.text = "Threat %d%%" % GameState.raid_threat
+	loadout_title_lbl.text = "NEIL LOADOUT  •  LV.%d" % GameState.level
 
 	var w := GameData.get_weapon(GameState.equipped_weapon)
 	var a := GameData.get_armor(GameState.equipped_armor)
+	var b := GameData.get_bomb(GameState.equipped_bomb)
 	preview_rig.weapon_visual = w.get("visual", "none")
 	preview_rig.armor_visual = a.get("visual", "jeans_only")
 
 	for c in preview_chips_box.get_children():
 		c.queue_free()
 	var chips := [
-		["ATK", str(GameState.get_attack()), HellTheme.COL_EMBER],
-		["DEF", str(GameState.get_defense()), HellTheme.COL_TEXT],
-		["MAX HP", str(GameState.get_max_hp()), HellTheme.COL_HP_GREEN],
-		["CRIT", "%d%%" % int(GameState.get_crit_chance() * 100.0), HellTheme.COL_GOLD],
-		["WEAPON", w["name"].split(" ")[0], HellTheme.COL_EMBER],
-		["BOMBS", "x%d" % GameState.get_bomb_count(), HellTheme.COL_CRIMSON_BRIGHT]
+		["atk", "ATTACK", str(GameState.get_attack()), HellTheme.COL_EMBER],
+		["def", "DEFENSE", str(GameState.get_defense()), HellTheme.COL_TEXT],
+		["max_hp", "MAX HP", str(GameState.get_max_hp()), HellTheme.COL_HP_GREEN],
+		["crit_chance", "CRIT CHANCE", "%d%%" % int(round(GameState.get_crit_chance() * 100.0)), HellTheme.COL_GOLD],
+		["crit_mult", "CRIT MULT", "%d%%" % int(round(GameState.get_crit_multiplier() * 100.0)), HellTheme.COL_EMBER],
+		["bombs", "BOMBS", "x%d" % GameState.get_bomb_count(), HellTheme.COL_CRIMSON_BRIGHT]
 	]
 	for ch in chips:
-		var pc := HellTheme.make_stat_chip(ch[0], ch[1], ch[2])
+		var pc := HellTheme.make_stat_chip(ch[1], ch[2], ch[3])
 		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if ch[0] == "bombs":
+			TooltipManager.bind_bomb(pc, b)
+		else:
+			TooltipManager.bind_stat(pc, ch[0])
 		preview_chips_box.add_child(pc)
 
 	for k in tab_btns.keys():
@@ -287,6 +306,7 @@ func _render_build_tab() -> void:
 
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.13, 0.08, 0.11), HellTheme.COL_EMBER if cur_lv > 0 else HellTheme.COL_IRON, 2, 8, 12, 8))
+		TooltipManager.bind(card, str(b["name"]), "Sanctuary Structure", "%s\n\n+%d Base Defense per level." % [str(b["bonus_desc"]), int(b["defense_per_lv"])], HellTheme.ICON_DEF, HellTheme.COL_EMBER)
 		content_box.add_child(card)
 
 		var hb := HBoxContainer.new()
@@ -335,6 +355,7 @@ func _render_gear_tab() -> void:
 
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.13, 0.08, 0.11), HellTheme.COL_GOLD if equipped else HellTheme.COL_IRON, 2, 8, 12, 8))
+		TooltipManager.bind_weapon(card, w)
 		content_box.add_child(card)
 		var hb := HBoxContainer.new()
 		card.add_child(hb)
@@ -342,7 +363,11 @@ func _render_gear_tab() -> void:
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_theme_constant_override("separation", 4)
 		hb.add_child(info)
-		info.add_child(HellTheme.make_label("%s   (+%d ATK, +%d%% Crit)" % [w["name"], int(w["atk"]), int(float(w["crit"]) * 100.0)], 15, HellTheme.COL_TEXT))
+		info.add_child(HellTheme.make_label("%s   (+%d ATK, +%d%% Crit, +%d%% Mult)" % [
+			w["name"], int(w["atk"]),
+			int(round(float(w["crit"]) * 100.0)),
+			int(round(float(w.get("crit_mult", 0.0)) * 100.0))
+		], 15, HellTheme.COL_TEXT))
 		if not owned:
 			info.add_child(_make_cost_strip(int(w["cost_hc"]), w["cost_mats"]))
 
@@ -379,6 +404,7 @@ func _render_gear_tab() -> void:
 
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.13, 0.08, 0.11), HellTheme.COL_GOLD if equipped else HellTheme.COL_IRON, 2, 8, 12, 8))
+		TooltipManager.bind_armor(card, a)
 		content_box.add_child(card)
 		var hb := HBoxContainer.new()
 		card.add_child(hb)
@@ -427,6 +453,7 @@ func _render_bombs_tab() -> void:
 
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.13, 0.08, 0.11), HellTheme.COL_EMBER if is_eq else HellTheme.COL_IRON, 2, 8, 12, 8))
+		TooltipManager.bind_bomb(card, b)
 		content_box.add_child(card)
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 8)
@@ -467,8 +494,10 @@ func _render_bombs_tab() -> void:
 	content_box.add_child(alch_row)
 	var hc1 := HellTheme.make_stat_chip("HEAL POWER", "+%d HP" % GameState.get_heal_amount(), HellTheme.COL_HP_GREEN)
 	hc1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	TooltipManager.bind(hc1, "Heal Flask Power", "Alchemy [R]", "HP restored when pressing [R] in combat. Scales with Max HP, Mirella's Alchemy Lab level, and Intelligence.", HellTheme.ICON_VIT, HellTheme.COL_HP_GREEN)
 	var hc2 := HellTheme.make_stat_chip("COOLDOWN", "%.1fs" % GameState.get_heal_cooldown(), HellTheme.COL_GOLD)
 	hc2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	TooltipManager.bind(hc2, "Heal Flask Cooldown", "Alchemy [R]", "Seconds between Heal Flask uses in combat. Upgrading Mirella's Alchemy Lab shortens cooldown down to 5.5s.", HellTheme.ICON_INT, HellTheme.COL_GOLD)
 	alch_row.add_child(hc1)
 	alch_row.add_child(hc2)
 

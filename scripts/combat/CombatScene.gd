@@ -28,6 +28,9 @@ var mission_started: bool = false
 var scroll_x: float = 0.0
 var shake_timer: float = 0.0
 var shake_strength: float = 0.0
+var impact_zoom: float = 1.0
+var flash_alpha: float = 0.0
+var flash_color: Color = Color.WHITE
 var hitstop_timer: float = 0.0
 var footstep_timer: float = 0.0
 var bg_tex: Texture2D
@@ -322,11 +325,15 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		return
 
+	impact_zoom = lerpf(impact_zoom, 1.0, minf(1.0, delta * 12.0))
+	flash_alpha = maxf(0.0, flash_alpha - delta * 4.5)
+	var shake_off := Vector2.ZERO
 	if shake_timer > 0.0:
 		shake_timer = maxf(0.0, shake_timer - delta)
-		position = Vector2(randf_range(-shake_strength, shake_strength), randf_range(-shake_strength, shake_strength))
-	else:
-		position = Vector2.ZERO
+		shake_off = Vector2(randf_range(-shake_strength, shake_strength), randf_range(-shake_strength, shake_strength))
+	scale = Vector2(impact_zoom, impact_zoom)
+	var zoom_center := Vector2(VIEW_W * 0.42, GROUND_Y - 70.0)
+	position = zoom_center * (1.0 - impact_zoom) + shake_off
 
 	if wave_banner_timer > 0.0:
 		wave_banner_timer -= delta
@@ -522,6 +529,7 @@ func _resolve_enemy_attack(idx: int) -> void:
 		AudioManager.play_sfx("parry_clang", 0.04, 2.0)
 		hitstop_timer = 0.095
 		_add_shake(0.24, 11.0)
+		_add_impact_juice(1.048, HellTheme.COL_GOLD, 0.24)
 		e["stagger_timer"] = 1.75
 		hellfire = minf(100.0, hellfire + 35.0)
 		var counter_dmg := int((float(GameState.get_attack()) * 1.35 + float(GameState.get_magic_attack()) * 0.75) * GameState.get_magic_mult())
@@ -529,7 +537,6 @@ func _resolve_enemy_attack(idx: int) -> void:
 		_spawn_shock_ring(p_pos, 18.0, 140.0, HellTheme.COL_GOLD, 7.0, 0.32)
 		_spawn_shock_ring(p_pos, 10.0, 92.0, HellTheme.COL_CRIMSON_BRIGHT, 5.0, 0.25)
 		_spawn_sparks(p_pos, HellTheme.COL_GOLD, 26, 360.0)
-		_spawn_slash_arc(p_pos + Vector2(22, 0), 72.0, HellTheme.COL_GOLD)
 		if vfx_mgr != null:
 			vfx_mgr.spawn_parry_clang(p_pos)
 		_spawn_floater(Vector2(NEIL_BASE_X, GROUND_Y - 125), "PARRY! +35 HF", HellTheme.COL_GOLD, 25)
@@ -615,7 +622,9 @@ func _do_regular_punch(target_idx: int) -> void:
 	neil_rig.set_anim("attack", 0.24)
 	AudioManager.play_sfx("punch", 0.1)
 	var is_crit := randf() < GameState.get_crit_chance()
-	var dmg := int(float(GameState.get_attack()) * (1.55 if is_crit else 1.0))
+	var dmg := int(float(GameState.get_attack()) * (GameState.get_crit_multiplier() if is_crit else 1.0))
+	if is_crit:
+		_add_impact_juice(1.022, HellTheme.COL_GOLD, 0.10)
 	hellfire = minf(100.0, hellfire + 6.5)
 	_damage_enemy(target_idx, dmg, is_crit)
 
@@ -638,21 +647,24 @@ func use_dash_punch() -> void:
 func _resolve_dash_punch_impact() -> void:
 	hitstop_timer = 0.06
 	_add_shake(0.22, 11.0)
+	_add_impact_juice(1.042, HellTheme.COL_EMBER, 0.20)
 	var impact_pos := Vector2(NEIL_BASE_X + dash_offset_x + 48.0, GROUND_Y - 58.0)
 	_spawn_shock_ring(impact_pos, 16.0, 155.0, HellTheme.COL_EMBER, 8.0, 0.30)
 	_spawn_shock_ring(impact_pos, 10.0, 100.0, HellTheme.COL_GOLD, 4.5, 0.22)
 	_spawn_sparks(impact_pos, HellTheme.COL_EMBER, 30, 390.0, Vector2(0.7, -0.3))
-	_spawn_slash_arc(impact_pos, 78.0, HellTheme.COL_EMBER)
 	_spawn_smoke(Vector2(impact_pos.x, GROUND_Y - 12.0), Color(0.95, 0.45, 0.16, 0.55), 24.0)
 	if vfx_mgr != null:
+		vfx_mgr.spawn_dash_fire(impact_pos - Vector2(46.0, 0.0))
 		vfx_mgr.spawn_hit_sparks(impact_pos, HellTheme.COL_EMBER, true)
 
-	var dmg := int(float(GameState.get_attack()) * 2.15 * dash_mult)
+	var base_dmg := float(GameState.get_attack()) * 2.15 * dash_mult
 	var hit_any := false
 	for i in range(enemies.size() - 1, -1, -1):
 		if float(enemies[i]["x"]) - NEIL_BASE_X <= 265.0:
 			enemies[i]["x"] = float(enemies[i]["x"]) + 62.0
-			_damage_enemy(i, dmg, dash_mult > 1.0 or randf() < GameState.get_crit_chance())
+			var is_crit := dash_mult > 1.0 or randf() < GameState.get_crit_chance()
+			var dmg := int(base_dmg * (GameState.get_crit_multiplier() if is_crit else 1.0))
+			_damage_enemy(i, dmg, is_crit)
 			hit_any = true
 	if not hit_any:
 		_spawn_floater(neil_rig.position + Vector2(36, -98), "SURGE!", HellTheme.COL_EMBER, 20)
@@ -673,17 +685,19 @@ func _resolve_flurry_single_hit(is_finisher: bool) -> void:
 	_add_shake(0.10 if not is_finisher else 0.20, 5.0 if not is_finisher else 10.0)
 	var kick_pos := Vector2(NEIL_BASE_X + 74.0, GROUND_Y - randf_range(34.0, 82.0))
 	var col := HellTheme.COL_CRIMSON_BRIGHT if is_finisher else HellTheme.COL_GOLD
-	_spawn_slash_arc(kick_pos, 74.0 if is_finisher else 56.0, col)
 	_spawn_sparks(kick_pos, col, 16 if is_finisher else 10, 320.0, Vector2(0.8, -0.2))
 	if vfx_mgr != null:
-		vfx_mgr.spawn_hit_sparks(kick_pos, col, is_finisher)
+		vfx_mgr.spawn_flurry_slash(kick_pos, is_finisher)
 	if is_finisher:
+		_add_impact_juice(1.036, HellTheme.COL_CRIMSON_BRIGHT, 0.17)
 		_spawn_shock_ring(kick_pos, 14.0, 125.0, HellTheme.COL_CRIMSON_BRIGHT, 6.5, 0.28)
 
-	var per_hit := int(float(GameState.get_attack()) * (1.05 if is_finisher else 0.65) * flurry_mult)
+	var base_hit := float(GameState.get_attack()) * (1.05 if is_finisher else 0.65) * flurry_mult
 	for i in range(enemies.size() - 1, -1, -1):
 		if float(enemies[i]["x"]) - NEIL_BASE_X <= 195.0:
-			_damage_enemy(i, per_hit, is_finisher or randf() < GameState.get_crit_chance())
+			var is_crit := is_finisher or randf() < GameState.get_crit_chance()
+			var per_hit := int(base_hit * (GameState.get_crit_multiplier() if is_crit else 1.0))
+			_damage_enemy(i, per_hit, is_crit)
 			if is_finisher and i < enemies.size():
 				enemies[i]["x"] = float(enemies[i]["x"]) + 38.0
 			break
@@ -703,6 +717,7 @@ func _resolve_stomp_impact() -> void:
 	var mult := _consume_overdrive()
 	AudioManager.play_sfx("stomp", 0.05)
 	_add_shake(0.32, 14.0)
+	_add_impact_juice(1.056, HellTheme.COL_EMBER, 0.26)
 	hitstop_timer = 0.065
 
 	# Full Stomp Shockwave + GPU Volcanic Ground Eruption!
@@ -737,15 +752,14 @@ func use_socia_assist() -> void:
 		return
 	cd_socia = MAX_CD_SOCIA
 	AudioManager.play_sfx("socia_assist", 0.05)
+	_add_impact_juice(1.038, Color(0.98, 0.24, 0.40), 0.18)
 	if socia_rig != null:
 		socia_rig.position.x = NEIL_BASE_X + 78.0
 		socia_rig.set_anim("attack", 0.42)
 	var slash_p := Vector2(NEIL_BASE_X + 110.0, GROUND_Y - 64.0)
-	_spawn_slash_arc(slash_p, 88.0, Color(0.98, 0.24, 0.40))
-	_spawn_slash_arc(slash_p + Vector2(20, -14), 76.0, HellTheme.COL_GOLD)
 	_spawn_sparks(slash_p, Color(0.98, 0.30, 0.42), 26, 340.0)
 	if vfx_mgr != null:
-		vfx_mgr.spawn_hit_sparks(slash_p, Color(0.98, 0.24, 0.40), true)
+		vfx_mgr.spawn_socia_cross(slash_p)
 	var dmg := int((float(GameState.get_attack()) * 1.9 + float(GameState.get_magic_attack()) * 1.1) * GameState.get_magic_mult())
 	for i in range(enemies.size() - 1, -1, -1):
 		if float(enemies[i]["x"]) - NEIL_BASE_X <= 320.0:
@@ -832,6 +846,7 @@ func _update_projectiles(delta: float) -> void:
 			if detonated:
 				AudioManager.play_sfx("bomb_explode", 0.06)
 				_add_shake(0.36, 16.0)
+				_add_impact_juice(1.06, HellTheme.COL_EMBER, 0.28)
 				var rad: float = float(p["radius"])
 				_spawn_shock_ring(pos, 20.0, rad, p["col"], 10.0, 0.42)
 				_spawn_shock_ring(pos, 12.0, rad * 0.65, HellTheme.COL_GOLD, 6.0, 0.30)
@@ -975,6 +990,12 @@ func _end_combat(victory: bool) -> void:
 func _add_shake(dur: float, strength: float) -> void:
 	shake_timer = maxf(shake_timer, dur)
 	shake_strength = maxf(shake_strength, strength)
+
+
+func _add_impact_juice(zoom_amt: float, col: Color, alpha: float) -> void:
+	impact_zoom = maxf(impact_zoom, zoom_amt)
+	flash_color = col
+	flash_alpha = maxf(flash_alpha, alpha)
 
 
 func _spawn_sparks(pos: Vector2, col: Color, count: int, speed: float = 260.0, bias_dir: Vector2 = Vector2.ZERO) -> void:
@@ -1178,6 +1199,10 @@ func _draw() -> void:
 		draw_rect(Rect2(0, 210, VIEW_W, 56), Color(0.08, 0.02, 0.05, 0.72 * a))
 		draw_string(font, Vector2(0, 249), wave_banner_text, HORIZONTAL_ALIGNMENT_CENTER, VIEW_W, 32, Color(1.0, 0.78, 0.25, a))
 
+	# Subtle tactile impact screen flash
+	if flash_alpha > 0.01:
+		draw_rect(Rect2(-80, -80, VIEW_W + 160, VIEW_H + 160), Color(flash_color.r, flash_color.g, flash_color.b, flash_alpha))
+
 
 # ---------------- SLEEK COMBAT HUD ----------------
 
@@ -1267,6 +1292,7 @@ func _build_hud() -> void:
 
 	var hc_pill := HellTheme.make_icon_pill(HellTheme.ICON_HC, "0", HellTheme.COL_GOLD, 16)
 	hc_loot_label = hc_pill.get_node("HBoxContainer/ValueLabel") if hc_pill.has_node("HBoxContainer/ValueLabel") else hc_pill.find_child("ValueLabel", true, false)
+	TooltipManager.bind_currency(hc_pill, "hc")
 	right_box.add_child(hc_pill)
 
 	timer_label = HellTheme.make_label("00:00", 16, HellTheme.COL_TEXT_DIM)
@@ -1448,15 +1474,21 @@ func _show_result_modal(victory: bool) -> void:
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		chips.add_child(chip)
 
-	# Reward Pills (HC Coin Icon + XP Crystal + Materials)
+	# Reward Pills (HC Coin Icon + XP Crystal + Custom Material Icons with Tooltips!)
 	var rew_row := HFlowContainer.new()
 	rew_row.add_theme_constant_override("h_separation", 10)
 	rew_row.add_theme_constant_override("v_separation", 6)
 	vbox.add_child(rew_row)
-	rew_row.add_child(HellTheme.make_icon_pill(HellTheme.ICON_HC, "+%d HC" % final_hc, HellTheme.COL_GOLD, 16))
-	rew_row.add_child(HellTheme.make_icon_pill(HellTheme.ICON_XP, "+%d XP" % final_xp, HellTheme.COL_XP_CYAN, 16))
+	var hc_rew := HellTheme.make_icon_pill(HellTheme.ICON_HC, "+%d HC" % final_hc, HellTheme.COL_GOLD, 16)
+	TooltipManager.bind_currency(hc_rew, "hc")
+	rew_row.add_child(hc_rew)
+	var xp_rew := HellTheme.make_icon_pill(HellTheme.ICON_XP, "+%d XP" % final_xp, HellTheme.COL_XP_CYAN, 16)
+	TooltipManager.bind_currency(xp_rew, "xp")
+	rew_row.add_child(xp_rew)
 	for mat_id in earned_mats.keys():
-		var chip := HellTheme.make_stat_chip("LOOT", "%s x%d" % [GameData.MATERIALS[mat_id]["name"], int(earned_mats[mat_id])], HellTheme.COL_TOXIC)
+		var m_info: Dictionary = GameData.MATERIALS[mat_id]
+		var chip := HellTheme.make_material_chip(str(m_info.get("icon", "")), str(m_info["name"]), "x%d" % int(earned_mats[mat_id]), HellTheme.COL_TOXIC)
+		TooltipManager.bind_material(chip, mat_id)
 		rew_row.add_child(chip)
 
 	# Animated Neil EXP Bar Card!
@@ -1563,7 +1595,7 @@ func _refresh_result_stat_allocator() -> void:
 
 	var defs := [
 		["str", "STRENGTH", GameState.stat_str, "+3 ATK", HellTheme.ICON_STR, HellTheme.COL_CRIMSON_BRIGHT],
-		["agi", "AGILITY", GameState.stat_agi, "+1.5% Dodge & Crit", HellTheme.ICON_AGI, HellTheme.COL_GOLD],
+		["agi", "AGILITY", GameState.stat_agi, "Dodge, Crit Chance & Mult", HellTheme.ICON_AGI, HellTheme.COL_GOLD],
 		["int", "INTELLIGENCE", GameState.stat_int, "+Magic Atk & Def", HellTheme.ICON_INT, HellTheme.COL_ARCANE],
 		["vit", "VITALITY", GameState.stat_vit, "+18 Max HP", HellTheme.ICON_VIT, HellTheme.COL_HP_GREEN]
 	]
@@ -1571,6 +1603,7 @@ func _refresh_result_stat_allocator() -> void:
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.13, 0.08, 0.12), d[5], 2, 8, 10, 6))
+		TooltipManager.bind_stat(card, d[0])
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 8)
 		card.add_child(hb)

@@ -242,7 +242,12 @@ func get_dodge_chance() -> float:
 
 func get_crit_chance() -> float:
 	var weapon := GameData.get_weapon(equipped_weapon)
-	return clampf(0.04 + float(stat_agi) * 0.015 + float(weapon.get("crit", 0.0)), 0.04, 0.65)
+	return clampf(0.04 + float(stat_agi) * 0.015 + float(weapon.get("crit", 0.0)), 0.04, 0.75)
+
+
+func get_crit_multiplier() -> float:
+	var weapon := GameData.get_weapon(equipped_weapon)
+	return 1.50 + float(max(0, stat_agi - 5)) * 0.03 + float(weapon.get("crit_mult", 0.0))
 
 
 func get_heal_amount() -> int:

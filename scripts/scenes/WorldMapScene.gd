@@ -17,6 +17,9 @@ var lv_pill_lbl: Label
 var clear_pill_lbl: Label
 var pts_badge: PanelContainer
 var pts_badge_lbl: Label
+var left_level_lbl: Label
+var left_xp_lbl: Label
+var left_xp_bar: ProgressBar
 
 var left_content_box: VBoxContainer
 var tab_stats_btn: Button
@@ -70,18 +73,22 @@ func _build_ui() -> void:
 
 	var hc_pill := HellTheme.make_icon_pill(HellTheme.ICON_HC, "0", HellTheme.COL_GOLD, 15)
 	hc_pill_lbl = hc_pill.find_child("ValueLabel", true, false)
+	TooltipManager.bind_currency(hc_pill, "hc")
 	hrow.add_child(hc_pill)
 
 	var lv_pill := HellTheme.make_icon_pill(HellTheme.ICON_XP, "Lv.1", HellTheme.COL_XP_CYAN, 15)
 	lv_pill_lbl = lv_pill.find_child("ValueLabel", true, false)
+	TooltipManager.bind_currency(lv_pill, "xp")
 	hrow.add_child(lv_pill)
 
 	var clr_pill := HellTheme.make_icon_pill(HellTheme.ICON_BOSS, "0/54", HellTheme.COL_TEXT, 14)
 	clear_pill_lbl = clr_pill.find_child("ValueLabel", true, false)
+	TooltipManager.bind(clr_pill, "Mission Progress", "Campaign", "Total missions cleared across Layer 1 (25), Layer 2 (25), and Specialist Sidequests (4).", HellTheme.ICON_BOSS, HellTheme.COL_CRIMSON_BRIGHT)
 	hrow.add_child(clr_pill)
 
 	pts_badge = HellTheme.make_icon_pill(HellTheme.ICON_STR, "+0 PTS", HellTheme.COL_EMBER, 14)
 	pts_badge_lbl = pts_badge.find_child("ValueLabel", true, false)
+	TooltipManager.bind_currency(pts_badge, "pts")
 	hrow.add_child(pts_badge)
 
 	var spacer := Control.new()
@@ -123,7 +130,7 @@ func _build_ui() -> void:
 
 	# LEFT COLUMN: Clean Tabbed Character Sheet & Materials
 	var left_panel := PanelContainer.new()
-	left_panel.custom_minimum_size = Vector2(395, 0)
+	left_panel.custom_minimum_size = Vector2(405, 0)
 	left_panel.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.09, 0.05, 0.08, 0.94), HellTheme.COL_CRIMSON, 2, 10, 12, 10))
 	body.add_child(left_panel)
 
@@ -140,13 +147,39 @@ func _build_ui() -> void:
 	socia_badge = _make_portrait_card("SOCIA", "res://assets/art/portraits/socia_portrait.png", HellTheme.COL_GOLD)
 	portraits.add_child(socia_badge)
 
+	# Prominent Neil Level + EXP Banner on the left-hand side!
+	var lvl_card := PanelContainer.new()
+	lvl_card.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.12, 0.06, 0.11, 0.96), HellTheme.COL_XP_CYAN, 2, 8, 10, 6))
+	TooltipManager.bind_currency(lvl_card, "xp")
+	lvbox.add_child(lvl_card)
+
+	var lvl_vb := VBoxContainer.new()
+	lvl_vb.add_theme_constant_override("separation", 4)
+	lvl_card.add_child(lvl_vb)
+
+	var lvl_row := HBoxContainer.new()
+	lvl_row.add_theme_constant_override("separation", 8)
+	lvl_vb.add_child(lvl_row)
+	lvl_row.add_child(HellTheme.make_icon_rect(HellTheme.ICON_XP, 22))
+	left_level_lbl = HellTheme.make_label("NEIL  •  LEVEL 1", 16, HellTheme.COL_GOLD)
+	left_level_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lvl_row.add_child(left_level_lbl)
+	left_xp_lbl = HellTheme.make_label("0 / 100 XP", 12, HellTheme.COL_XP_CYAN, HORIZONTAL_ALIGNMENT_RIGHT)
+	lvl_row.add_child(left_xp_lbl)
+
+	left_xp_bar = ProgressBar.new()
+	left_xp_bar.custom_minimum_size = Vector2(0, 12)
+	left_xp_bar.show_percentage = false
+	HellTheme.style_progress_bar(left_xp_bar, HellTheme.COL_XP_CYAN)
+	lvl_vb.add_child(left_xp_bar)
+
 	# Clean Left Sub-tabs (Character Stats vs Materials Bag)
 	var sub_tabs := HBoxContainer.new()
 	sub_tabs.add_theme_constant_override("separation", 8)
 	lvbox.add_child(sub_tabs)
 
 	tab_stats_btn = Button.new()
-	tab_stats_btn.text = "Stats & Level"
+	tab_stats_btn.text = "Stats & Gear"
 	tab_stats_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tab_stats_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click")
@@ -291,6 +324,12 @@ func _refresh() -> void:
 	pts_badge.visible = GameState.unspent_stat_points > 0
 	pts_badge_lbl.text = "+%d STAT PTS!" % GameState.unspent_stat_points
 
+	# Prominent Left-Hand Level & EXP Update
+	left_level_lbl.text = "NEIL  •  LEVEL %d" % GameState.level
+	left_xp_lbl.text = "%d / %d XP" % [GameState.xp, GameState.xp_for_next_level()]
+	left_xp_bar.max_value = GameState.xp_for_next_level()
+	left_xp_bar.value = GameState.xp
+
 	HellTheme.style_button(tab_stats_btn, HellTheme.COL_GOLD if left_tab == "stats" else HellTheme.COL_IRON, Color(0.22, 0.09, 0.11) if left_tab == "stats" else Color(0.11, 0.06, 0.09))
 	HellTheme.style_button(tab_mats_btn, HellTheme.COL_GOLD if left_tab == "mats" else HellTheme.COL_IRON, Color(0.22, 0.09, 0.11) if left_tab == "mats" else Color(0.11, 0.06, 0.09))
 
@@ -324,32 +363,21 @@ func _refresh_left_panel() -> void:
 			var cnt := GameState.get_material_count(mat_id)
 			if cnt > 0:
 				any = true
-				var chip := HellTheme.make_stat_chip(GameData.MATERIALS[mat_id]["name"].to_upper(), "x%d" % cnt, HellTheme.COL_TOXIC)
+				var m: Dictionary = GameData.MATERIALS[mat_id]
+				var chip := HellTheme.make_material_chip(str(m.get("icon", "")), str(m["name"]), "x%d" % cnt, HellTheme.COL_TOXIC)
 				chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				TooltipManager.bind_material(chip, mat_id)
 				grid.add_child(chip)
 		if not any:
 			left_content_box.add_child(HellTheme.make_label("No materials yet.\nDefeat monsters to scavenge loot!", 14, HellTheme.COL_TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
 		return
 
-	# TAB 1: Visual EXP Bar + 4 Allocatable Stats + Compact Derived Stat Chips
-	var xp_box := VBoxContainer.new()
-	xp_box.add_theme_constant_override("separation", 3)
-	left_content_box.add_child(xp_box)
-	xp_box.add_child(HellTheme.make_label("EXP  %d / %d" % [GameState.xp, GameState.xp_for_next_level()], 13, HellTheme.COL_XP_CYAN))
-	var xp_bar := ProgressBar.new()
-	xp_bar.custom_minimum_size = Vector2(0, 14)
-	xp_bar.show_percentage = false
-	xp_bar.max_value = GameState.xp_for_next_level()
-	xp_bar.value = GameState.xp
-	HellTheme.style_progress_bar(xp_bar, HellTheme.COL_XP_CYAN)
-	xp_box.add_child(xp_bar)
-
-	# 4 Core Allocatable Stats (STR / AGI / INT / VIT)
+	# TAB 1: 4 Allocatable Core Stats + 8 Derived Combat Chips (incl. Crit Chance & Crit Mult) + Gear
 	var stat_defs := [
-		["str", "STR", GameState.stat_str, "ATK", HellTheme.ICON_STR, HellTheme.COL_CRIMSON_BRIGHT],
-		["agi", "AGI", GameState.stat_agi, "Dodge/Crit", HellTheme.ICON_AGI, HellTheme.COL_GOLD],
-		["int", "INT", GameState.stat_int, "Magic", HellTheme.ICON_INT, HellTheme.COL_ARCANE],
-		["vit", "VIT", GameState.stat_vit, "Max HP", HellTheme.ICON_VIT, HellTheme.COL_HP_GREEN]
+		["str", "STR", GameState.stat_str, "Attack Power", HellTheme.ICON_STR, HellTheme.COL_CRIMSON_BRIGHT],
+		["agi", "AGI", GameState.stat_agi, "Dodge & Crit", HellTheme.ICON_AGI, HellTheme.COL_GOLD],
+		["int", "INT", GameState.stat_int, "Magic Atk/Def", HellTheme.ICON_INT, HellTheme.COL_ARCANE],
+		["vit", "VIT", GameState.stat_vit, "Max HP & Def", HellTheme.ICON_VIT, HellTheme.COL_HP_GREEN]
 	]
 	var s_grid := GridContainer.new()
 	s_grid.columns = 2
@@ -361,6 +389,7 @@ func _refresh_left_panel() -> void:
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.13, 0.08, 0.12), sd[5] if GameState.unspent_stat_points > 0 else HellTheme.COL_IRON, 1, 7, 7, 5))
+		TooltipManager.bind_stat(card, sd[0])
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 6)
 		card.add_child(hb)
@@ -383,27 +412,30 @@ func _refresh_left_panel() -> void:
 			hb.add_child(plus)
 		s_grid.add_child(card)
 
-	# Derived Combat Chips (3x2 clean grid — instant glanceability!)
+	# Derived Combat Chips (2x4 symmetrical grid — instant glanceability + hover tooltips!)
 	var d_grid := GridContainer.new()
-	d_grid.columns = 3
+	d_grid.columns = 2
 	d_grid.add_theme_constant_override("h_separation", 6)
 	d_grid.add_theme_constant_override("v_separation", 6)
 	left_content_box.add_child(d_grid)
 
 	var derived := [
-		["MAX HP", str(GameState.get_max_hp()), HellTheme.COL_HP_GREEN],
-		["ATK", str(GameState.get_attack()), HellTheme.COL_EMBER],
-		["DEF", str(GameState.get_defense()), HellTheme.COL_TEXT],
-		["CRIT", "%d%%" % int(GameState.get_crit_chance() * 100.0), HellTheme.COL_GOLD],
-		["DODGE", "%d%%" % int(GameState.get_dodge_chance() * 100.0), HellTheme.COL_XP_CYAN],
-		["M.ATK/DEF", "%d/%d" % [GameState.get_magic_attack(), GameState.get_magic_defense()], HellTheme.COL_ARCANE]
+		["max_hp", "MAX HP", str(GameState.get_max_hp()), HellTheme.COL_HP_GREEN],
+		["atk", "ATTACK", str(GameState.get_attack()), HellTheme.COL_EMBER],
+		["def", "DEFENSE", str(GameState.get_defense()), HellTheme.COL_TEXT],
+		["dodge", "DODGE", "%d%%" % int(round(GameState.get_dodge_chance() * 100.0)), HellTheme.COL_XP_CYAN],
+		["crit_chance", "CRIT CHANCE", "%d%%" % int(round(GameState.get_crit_chance() * 100.0)), HellTheme.COL_GOLD],
+		["crit_mult", "CRIT MULT", "%d%%" % int(round(GameState.get_crit_multiplier() * 100.0)), HellTheme.COL_EMBER],
+		["m_atk", "MAGIC ATK", str(GameState.get_magic_attack()), HellTheme.COL_ARCANE],
+		["m_def", "MAGIC DEF", str(GameState.get_magic_defense()), HellTheme.COL_ARCANE]
 	]
 	for dv in derived:
-		var chip := HellTheme.make_stat_chip(dv[0], dv[1], dv[2])
+		var chip := HellTheme.make_stat_chip(dv[1], dv[2], dv[3])
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		TooltipManager.bind_stat(chip, dv[0])
 		d_grid.add_child(chip)
 
-	# Equipped Loadout strip
+	# Equipped Loadout strip with item tooltips
 	var w := GameData.get_weapon(GameState.equipped_weapon)
 	var a := GameData.get_armor(GameState.equipped_armor)
 	var eq_row := HBoxContainer.new()
@@ -411,8 +443,10 @@ func _refresh_left_panel() -> void:
 	left_content_box.add_child(eq_row)
 	var wc := HellTheme.make_stat_chip("WEAPON", w["name"], HellTheme.COL_EMBER)
 	wc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	TooltipManager.bind_weapon(wc, w)
 	var ac := HellTheme.make_stat_chip("ARMOR", a["name"], HellTheme.COL_GOLD)
 	ac.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	TooltipManager.bind_armor(ac, a)
 	eq_row.add_child(wc)
 	eq_row.add_child(ac)
 
@@ -451,12 +485,18 @@ func _refresh_missions() -> void:
 		info.add_child(HellTheme.make_label("%s%s" % [m["display_title"], tag], 16, lbl_col))
 		info.add_child(HellTheme.make_label("%s  •  %d Waves" % [m["subtitle"], m["waves"].size()], 13, HellTheme.COL_TEXT_DIM))
 
-		# Center: Visual Reward Pills (HC Icon + XP Icon)
-		hb.add_child(HellTheme.make_icon_pill(HellTheme.ICON_HC, "+%d" % int(m["bonus_hc"]), HellTheme.COL_GOLD, 13))
-		hb.add_child(HellTheme.make_icon_pill(HellTheme.ICON_XP, "+%d" % int(m["bonus_xp"]), HellTheme.COL_XP_CYAN, 13))
+		# Center: Visual Reward Pills (HC Icon + XP Icon with tooltips)
+		var hc_rew := HellTheme.make_icon_pill(HellTheme.ICON_HC, "+%d" % int(m["bonus_hc"]), HellTheme.COL_GOLD, 13)
+		TooltipManager.bind_currency(hc_rew, "hc")
+		hb.add_child(hc_rew)
+		var xp_rew := HellTheme.make_icon_pill(HellTheme.ICON_XP, "+%d" % int(m["bonus_xp"]), HellTheme.COL_XP_CYAN, 13)
+		TooltipManager.bind_currency(xp_rew, "xp")
+		hb.add_child(xp_rew)
 
 		# Best Grade Stamp (F..SSS)
-		hb.add_child(HellTheme.make_grade_badge(grade, 16))
+		var g_badge := HellTheme.make_grade_badge(grade, 16)
+		TooltipManager.bind(g_badge, "Best Mission Grade", "Performance Rating", "Grades range from F (1.0x rewards) to SSS (3.0x rewards + bonus material drops) based on clear speed, damage taken, and combat efficiency.", HellTheme.ICON_XP, HellTheme.COL_GOLD)
+		hb.add_child(g_badge)
 
 		var play_btn := Button.new()
 		play_btn.custom_minimum_size = Vector2(106, 38)

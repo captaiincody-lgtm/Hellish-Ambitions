@@ -43,16 +43,16 @@ const SPRITE_PATHS := {
 	"neil_armored": "res://assets/art/sprites/neil_armored.png",
 	"socia": "res://assets/art/sprites/socia.png",
 	"hell_gull": "res://assets/art/sprites/hell_gull.png",
-	"hellrat": "res://assets/art/sprites/hellrat.svg",
-	"hell_raccoon": "res://assets/art/sprites/hell_raccoon.svg",
-	"werewolf_scout": "res://assets/art/sprites/werewolf_scout.svg",
-	"werewolf_brute": "res://assets/art/sprites/werewolf_brute.svg",
-	"alpha_wolf": "res://assets/art/sprites/alpha_wolf.svg",
-	"ash_hound": "res://assets/art/sprites/ash_hound.svg",
-	"gothic_gargoyle": "res://assets/art/sprites/gothic_gargoyle.svg",
-	"cinder_brute": "res://assets/art/sprites/cinder_brute.svg",
-	"iron_raider": "res://assets/art/sprites/iron_raider.svg",
-	"spire_warden": "res://assets/art/sprites/spire_warden.svg",
+	"hellrat": "res://assets/art/sprites/hellrat.png",
+	"hell_raccoon": "res://assets/art/sprites/hell_raccoon.png",
+	"werewolf_scout": "res://assets/art/sprites/werewolf_scout.png",
+	"werewolf_brute": "res://assets/art/sprites/werewolf_brute.png",
+	"alpha_wolf": "res://assets/art/sprites/alpha_wolf.png",
+	"ash_hound": "res://assets/art/sprites/ash_hound.png",
+	"gothic_gargoyle": "res://assets/art/sprites/gothic_gargoyle.png",
+	"cinder_brute": "res://assets/art/sprites/cinder_brute.png",
+	"iron_raider": "res://assets/art/sprites/iron_raider.png",
+	"spire_warden": "res://assets/art/sprites/spire_warden.png",
 	"npc_vex": "res://assets/art/sprites/npc_vex.svg",
 	"npc_bram": "res://assets/art/sprites/npc_bram.svg",
 	"npc_mirella": "res://assets/art/sprites/npc_mirella.svg",
@@ -89,6 +89,17 @@ func _ready() -> void:
 	_shader_mat = ShaderMaterial.new()
 	if _fx_shader != null:
 		_shader_mat.shader = _fx_shader
+		if rig_type in ["neil", "socia"]:
+			# Brighten Neil & Socia slightly + add crisp warm rim highlight so they POP off dark backgrounds!
+			_shader_mat.set_shader_parameter("brightness_boost", 1.22)
+			_shader_mat.set_shader_parameter("contrast_boost", 1.07)
+			_shader_mat.set_shader_parameter("rim_strength", 0.72)
+			_shader_mat.set_shader_parameter("rim_color", Color(1.0, 0.88, 0.72, 1.0))
+		else:
+			_shader_mat.set_shader_parameter("brightness_boost", 1.08)
+			_shader_mat.set_shader_parameter("contrast_boost", 1.04)
+			_shader_mat.set_shader_parameter("rim_strength", 0.30)
+			_shader_mat.set_shader_parameter("rim_color", Color(1.0, 0.48, 0.32, 1.0))
 	_rebuild_rig()
 
 

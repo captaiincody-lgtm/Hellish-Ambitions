@@ -135,9 +135,37 @@ static func make_stat_chip(title: String, value: String, accent: Color = COL_TEX
 	return pc
 
 
+static func make_material_chip(icon_path: String, title: String, value: String, accent: Color = COL_TOXIC) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", make_panel(Color(0.11, 0.06, 0.10, 0.92), accent.darkened(0.32), 1, 7, 8, 5))
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 7)
+	hb.alignment = BoxContainer.ALIGNMENT_BEGIN
+	pc.add_child(hb)
+	hb.add_child(make_icon_rect(icon_path, 24))
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override("separation", 0)
+	hb.add_child(vb)
+	vb.add_child(make_label(title, 11, COL_TEXT_DIM))
+	vb.add_child(make_label(value, 14, accent))
+	return pc
+
+
+const GRADE_COLORS := {
+	"SSS": Color(1.0, 0.24, 0.36),
+	"SS":  Color(1.0, 0.78, 0.20),
+	"S":   Color(1.0, 0.62, 0.16),
+	"A":   Color(0.95, 0.44, 0.22),
+	"B":   Color(0.55, 0.82, 0.98),
+	"C":   Color(0.68, 0.85, 0.62),
+	"D":   Color(0.76, 0.70, 0.72),
+	"F":   Color(0.56, 0.48, 0.52)
+}
+
+
 static func make_grade_badge(grade: String, font_size: int = 18) -> PanelContainer:
-	var info := GameData.get_grade_info(grade) if grade != "" else {"color": COL_IRON}
-	var col: Color = info["color"]
+	var col: Color = GRADE_COLORS.get(grade, COL_IRON)
 	var pc := PanelContainer.new()
 	pc.custom_minimum_size = Vector2(54, 34)
 	pc.add_theme_stylebox_override("panel", make_panel(Color(0.08, 0.03, 0.06, 0.96), col, 2, 6, 8, 3))

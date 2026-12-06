@@ -16,6 +16,7 @@ config/icon="res://icon.svg"
 GameData="*res://scripts/autoload/GameData.gd"
 GameState="*res://scripts/autoload/GameState.gd"
 AudioManager="*res://scripts/autoload/AudioManager.gd"
+TooltipManager="*res://scripts/autoload/TooltipManager.gd"
 
 [display]
 

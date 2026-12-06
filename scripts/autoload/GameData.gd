@@ -7,17 +7,17 @@ var missions: Array[Dictionary] = []
 var mission_by_id: Dictionary = {}
 
 const MATERIALS := {
-	"rat_pelt": {"name": "Rat Pelt", "tier": 1, "desc": "Coarse soot-stained fur from a Layer 1 Hellrat."},
-	"cracked_fang": {"name": "Cracked Fang", "tier": 1, "desc": "Jagged canine tooth prized for crude spikes."},
-	"scrap_wire": {"name": "Scrap Wire", "tier": 1, "desc": "90s copper cabling scavenged from Hell Raccoons."},
-	"ash_feather": {"name": "Ash Feather", "tier": 1, "desc": "Scorched wing plumage dropped by Hell Gulls."},
-	"wolf_fang": {"name": "Werewolf Fang", "tier": 2, "desc": "Razor-sharp fang from Valkra's werewolf pack."},
-	"torn_leather": {"name": "Torn Leather", "tier": 2, "desc": "Thick biker & scavenger hide for patching gear."},
-	"hell_iron": {"name": "Hell Iron", "tier": 2, "desc": "Dense black-red rebar warped by Hell's heat."},
-	"brimstone_shard": {"name": "Brimstone Shard", "tier": 2, "desc": "Volatile glowing sulfur crystal."},
-	"gothic_stone": {"name": "Gothic Stone", "tier": 3, "desc": "Carved spire masonry from Layer 2's ruins."},
-	"cinder_core": {"name": "Cinder Core", "tier": 3, "desc": "Smoldering ember-heart pulsing with dark heat."},
-	"black_powder": {"name": "Hell Powder", "tier": 3, "desc": "Unstable blasting grit Krag swears by."}
+	"rat_pelt": {"name": "Rat Pelt", "tier": 1, "icon": "res://assets/art/icons/mat_rat_pelt.svg", "desc": "Coarse soot-stained fur from a Layer 1 Hellrat. Used in early leatherwork and Sanctuary camp repairs."},
+	"cracked_fang": {"name": "Cracked Fang", "tier": 1, "icon": "res://assets/art/icons/mat_cracked_fang.svg", "desc": "Jagged canine tooth prized by Vex for studded brass knuckles and crude spikes."},
+	"scrap_wire": {"name": "Scrap Wire", "tier": 1, "icon": "res://assets/art/icons/mat_scrap_wire.svg", "desc": "Late-90s copper cabling scavenged from Hell Raccoons and Raiders. Essential for traps, bombs, and gear."},
+	"ash_feather": {"name": "Ash Feather", "tier": 1, "icon": "res://assets/art/icons/mat_ash_feather.svg", "desc": "Scorched wing plumage dropped by diving Hell Gulls. Mirella distills it into potent healing tonics."},
+	"wolf_fang": {"name": "Werewolf Fang", "tier": 2, "icon": "res://assets/art/icons/mat_wolf_fang.svg", "desc": "Razor-sharp fang from Valkra's werewolf pack. Forges savage high-crit weaponry."},
+	"torn_leather": {"name": "Torn Leather", "tier": 2, "icon": "res://assets/art/icons/mat_torn_leather.svg", "desc": "Thick biker & scavenger hide used by Bram to stitch reinforced jackets and camp walls."},
+	"hell_iron": {"name": "Hell Iron", "tier": 2, "icon": "res://assets/art/icons/mat_hell_iron.svg", "desc": "Dense black-red rebar warped by Hell's heat. The backbone of Layer 2 weapons, armor, and barricades."},
+	"brimstone_shard": {"name": "Brimstone Shard", "tier": 2, "icon": "res://assets/art/icons/mat_brimstone_shard.svg", "desc": "Volatile glowing sulfur crystal used in firebombs, alchemy brews, and hell-iron gauntlets."},
+	"gothic_stone": {"name": "Gothic Stone", "tier": 3, "icon": "res://assets/art/icons/mat_gothic_stone.svg", "desc": "Carved spire masonry from Layer 2's ruins. Builds Watchtowers, Barricades, and Gothic Plate."},
+	"cinder_core": {"name": "Cinder Core", "tier": 3, "icon": "res://assets/art/icons/mat_cinder_core.svg", "desc": "Smoldering ember-heart pulsing with dark heat. Powers endgame Infernal weapons, armor, and cluster bombs."},
+	"black_powder": {"name": "Hell Powder", "tier": 3, "icon": "res://assets/art/icons/mat_black_powder.svg", "desc": "Unstable blasting grit Krag swears by. Required to build the Bomb Shed and craft combat grenades."}
 }
 
 const ENEMIES := {
@@ -91,30 +91,30 @@ const ENEMIES := {
 
 const WEAPONS := [
 	{
-		"id": "bare_fists", "name": "Bare Fists", "atk": 0, "crit": 0.0,
+		"id": "bare_fists", "name": "Bare Fists", "atk": 0, "crit": 0.0, "crit_mult": 0.0,
 		"visual": "none", "req_building": "", "req_level": 0,
 		"cost_hc": 0, "cost_mats": {}, "desc": "Just Neil's bruised knuckles."
 	},
 	{
-		"id": "scrap_knuckles", "name": "Scrap Brass Knuckles", "atk": 12, "crit": 0.05,
+		"id": "scrap_knuckles", "name": "Scrap Brass Knuckles", "atk": 12, "crit": 0.05, "crit_mult": 0.10,
 		"visual": "knuckles", "req_building": "weapons_foundry", "req_level": 1,
 		"cost_hc": 120, "cost_mats": {"scrap_wire": 4, "cracked_fang": 3},
 		"desc": "Welded 90s car parts wrapped around Neil's fists."
 	},
 	{
-		"id": "rebar_bat", "name": "Spiked Rebar Club", "atk": 24, "crit": 0.08,
+		"id": "rebar_bat", "name": "Spiked Rebar Club", "atk": 24, "crit": 0.08, "crit_mult": 0.18,
 		"visual": "rebar", "req_building": "weapons_foundry", "req_level": 1,
 		"cost_hc": 280, "cost_mats": {"hell_iron": 5, "wolf_fang": 4},
 		"desc": "Twisted concrete rebar studded with werewolf fangs."
 	},
 	{
-		"id": "hell_gauntlets", "name": "Hell-Iron Gauntlets", "atk": 40, "crit": 0.12,
+		"id": "hell_gauntlets", "name": "Hell-Iron Gauntlets", "atk": 40, "crit": 0.12, "crit_mult": 0.28,
 		"visual": "gauntlets", "req_building": "weapons_foundry", "req_level": 2,
 		"cost_hc": 520, "cost_mats": {"hell_iron": 8, "brimstone_shard": 5},
 		"desc": "Heavy crimson-hot forged gauntlets built for brawling."
 	},
 	{
-		"id": "gothic_cleaver", "name": "Gothic Spire Cleaver", "atk": 62, "crit": 0.16,
+		"id": "gothic_cleaver", "name": "Gothic Spire Cleaver", "atk": 62, "crit": 0.16, "crit_mult": 0.42,
 		"visual": "cleaver", "req_building": "weapons_foundry", "req_level": 3,
 		"cost_hc": 950, "cost_mats": {"hell_iron": 10, "gothic_stone": 6, "cinder_core": 4},
 		"desc": "Jagged dark-fantasy blade forged from a shattered Layer 2 spire."
