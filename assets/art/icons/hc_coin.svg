@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="hcGold" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fff0a6"/>
+      <stop offset="45%" stop-color="#f5a623"/>
+      <stop offset="85%" stop-color="#9e4710"/>
+      <stop offset="100%" stop-color="#4a160c"/>
+    </radialGradient>
+    <linearGradient id="hcFlame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#b80f28"/>
+      <stop offset="60%" stop-color="#ff4b1f"/>
+      <stop offset="100%" stop-color="#ffe066"/>
+    </linearGradient>
+  </defs>
+  <polygon points="32,3 44,7 55,15 60,27 59,41 51,53 39,60 25,60 13,53 5,41 4,27 9,15 20,7" fill="url(#hcGold)" stroke="#14070c" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="21" fill="#1e0b12" stroke="#ffd25a" stroke-width="2.5"/>
+  <path d="M32 14 C25 24, 20 29, 22 39 C23 45, 27 49, 32 49 C37 49, 41 45, 42 39 C44 29, 39 24, 32 14 Z" fill="url(#hcFlame)" stroke="#14070c" stroke-width="2.5"/>
+  <path d="M32 28 C29 33, 28 37, 30 42 C31 44, 33 44, 34 42 C36 37, 35 33, 32 28 Z" fill="#fff4b8"/>
+</svg>

@@ -1,5 +1,5 @@
 extends Node
-## Persistent game state, save/load, progression, equipment, base building, and raids.
+## Persistent game state, save/load, STR/AGI/INT/VIT stat allocation, mission grades, equipment, base building, and raids.
 
 signal state_changed
 
@@ -8,8 +8,17 @@ const SAVE_PATH := "user://hellish_ambitions_save.json"
 var level: int = 1
 var xp: int = 0
 var hc: int = 0  # Hell Credits
+
+# Allocatable RPG Stats (+3 points per Level Up!)
+var stat_str: int = 5  # Physical Attack Power
+var stat_agi: int = 5  # Dodge Chance + Critical Chance
+var stat_int: int = 5  # Magic Attack (Hellfire/Bombs/Assist) + Magic Defense
+var stat_vit: int = 5  # Max HP + Heal potency
+var unspent_stat_points: int = 0
+
 var materials: Dictionary = {}
 var completed_missions: Dictionary = {}  # mission_id -> true
+var mission_grades: Dictionary = {}      # mission_id -> "F".."SSS"
 var seen_cutscenes: Dictionary = {}
 
 var socia_joined: bool = false
@@ -37,7 +46,7 @@ var buildings: Dictionary = {
 }
 
 # Raid system
-var raid_threat: int = 0  # 0..100; at 100 a raid is ready/active
+var raid_threat: int = 0  # 0..100
 var raids_defended: int = 0
 
 # Runtime navigation handoff
@@ -58,8 +67,14 @@ func new_game() -> void:
 	level = 1
 	xp = 0
 	hc = 0
+	stat_str = 5
+	stat_agi = 5
+	stat_int = 5
+	stat_vit = 5
+	unspent_stat_points = 0
 	materials = {}
 	completed_missions = {}
+	mission_grades = {}
 	seen_cutscenes = {}
 	socia_joined = false
 	layer2_unlocked = false
@@ -92,8 +107,14 @@ func save_game() -> void:
 		"level": level,
 		"xp": xp,
 		"hc": hc,
+		"stat_str": stat_str,
+		"stat_agi": stat_agi,
+		"stat_int": stat_int,
+		"stat_vit": stat_vit,
+		"unspent_stat_points": unspent_stat_points,
 		"materials": materials,
 		"completed_missions": completed_missions,
+		"mission_grades": mission_grades,
 		"seen_cutscenes": seen_cutscenes,
 		"socia_joined": socia_joined,
 		"layer2_unlocked": layer2_unlocked,
@@ -128,8 +149,14 @@ func load_game() -> bool:
 	level = int(d.get("level", 1))
 	xp = int(d.get("xp", 0))
 	hc = int(d.get("hc", 0))
+	stat_str = int(d.get("stat_str", 5))
+	stat_agi = int(d.get("stat_agi", 5))
+	stat_int = int(d.get("stat_int", 5))
+	stat_vit = int(d.get("stat_vit", 5))
+	unspent_stat_points = int(d.get("unspent_stat_points", 0))
 	materials = d.get("materials", {})
 	completed_missions = d.get("completed_missions", {})
+	mission_grades = d.get("mission_grades", {})
 	seen_cutscenes = d.get("seen_cutscenes", {})
 	socia_joined = bool(d.get("socia_joined", false))
 	layer2_unlocked = bool(d.get("layer2_unlocked", false))
@@ -152,35 +179,76 @@ func load_game() -> bool:
 
 # ---------------- STATS & PROGRESSION ----------------
 
+func xp_for_level(lv: int) -> int:
+	return 95 + (lv - 1) * 65 + int(pow(max(0, lv - 1), 1.38) * 24.0)
+
+
 func xp_for_next_level() -> int:
-	return 60 + (level - 1) * 45 + int(pow(level - 1, 1.35) * 18.0)
+	return xp_for_level(level)
+
+
+func allocate_stat(stat_key: String) -> bool:
+	if unspent_stat_points <= 0:
+		return false
+	match stat_key:
+		"str":
+			stat_str += 1
+		"agi":
+			stat_agi += 1
+		"int":
+			stat_int += 1
+		"vit":
+			stat_vit += 1
+		_:
+			return false
+	unspent_stat_points -= 1
+	AudioManager.play_sfx("ui_click", 0.05)
+	save_game()
+	state_changed.emit()
+	return true
 
 
 func get_max_hp() -> int:
 	var armor := GameData.get_armor(equipped_armor)
 	var hq_bonus := int(buildings.get("sanctuary_hq", 1)) * 25
-	return 115 + (level - 1) * 18 + int(armor.get("hp", 0)) + (hq_bonus if layer2_unlocked else 0)
+	return 80 + stat_vit * 18 + (level - 1) * 8 + int(armor.get("hp", 0)) + (hq_bonus if layer2_unlocked else 0)
 
 
 func get_attack() -> int:
 	var weapon := GameData.get_weapon(equipped_weapon)
-	return 14 + (level - 1) * 3 + int(weapon.get("atk", 0))
+	return 6 + stat_str * 3 + (level - 1) * 1 + int(weapon.get("atk", 0))
 
 
 func get_defense() -> int:
 	var armor := GameData.get_armor(equipped_armor)
-	return 2 + int(level / 2) + int(armor.get("def", 0))
+	return 2 + int(level / 2) + int(stat_vit / 3) + int(armor.get("def", 0))
+
+
+func get_magic_attack() -> int:
+	return 8 + stat_int * 3 + (level - 1) * 1
+
+
+func get_magic_mult() -> float:
+	return 1.0 + float(stat_int - 5) * 0.05
+
+
+func get_magic_defense() -> int:
+	return 2 + stat_int * 2
+
+
+func get_dodge_chance() -> float:
+	return clampf(0.02 + float(stat_agi) * 0.015, 0.02, 0.45)
 
 
 func get_crit_chance() -> float:
 	var weapon := GameData.get_weapon(equipped_weapon)
-	return 0.08 + float(weapon.get("crit", 0.0))
+	return clampf(0.04 + float(stat_agi) * 0.015 + float(weapon.get("crit", 0.0)), 0.04, 0.65)
 
 
 func get_heal_amount() -> int:
 	var lab_lv := int(buildings.get("alchemy_lab", 0))
-	var mult := 1.0 + float(lab_lv) * 0.32
-	return int(float(get_max_hp()) * 0.34 * mult)
+	var mult := 1.0 + float(lab_lv) * 0.32 + float(max(0, stat_int - 5)) * 0.03
+	return int(float(get_max_hp()) * 0.32 * mult)
 
 
 func get_heal_cooldown() -> float:
@@ -203,9 +271,11 @@ func add_xp(amount: int) -> int:
 	while xp >= xp_for_next_level():
 		xp -= xp_for_next_level()
 		level += 1
+		unspent_stat_points += 3
 		levels_gained += 1
 	if levels_gained > 0:
 		AudioManager.play_sfx("level_up", 0.02)
+	save_game()
 	state_changed.emit()
 	return levels_gained
 
@@ -260,11 +330,19 @@ func is_mission_completed(mission_id: String) -> bool:
 	return completed_missions.has(mission_id)
 
 
-func complete_mission(mission_id: String) -> Dictionary:
+func get_mission_grade(mission_id: String) -> String:
+	return str(mission_grades.get(mission_id, ""))
+
+
+func complete_mission(mission_id: String, grade: String = "C") -> Dictionary:
 	var summary := {"first_clear": false, "socia_unlocked": false, "layer2_unlocked": false, "npc_recruited": ""}
 	if not completed_missions.has(mission_id):
 		summary["first_clear"] = true
 	completed_missions[mission_id] = true
+
+	var prev_grade := get_mission_grade(mission_id)
+	if prev_grade == "" or GameData.is_grade_better(grade, prev_grade):
+		mission_grades[mission_id] = grade
 
 	if mission_id == "1-5" and not socia_joined:
 		socia_joined = true
@@ -322,7 +400,7 @@ func can_build_or_upgrade(building_id: String) -> Dictionary:
 		return {"ok": false, "reason": "Recruit %s (%s)" % [npc_info["name"], npc_info["sidequest_id"]]}
 	var cost := get_building_upgrade_cost(building_id)
 	if not can_afford(int(cost["hc"]), cost["mats"]):
-		return {"ok": false, "reason": "Need more HC / Materials"}
+		return {"ok": false, "reason": "Need HC / Mats"}
 	return {"ok": true, "reason": "Ready"}
 
 

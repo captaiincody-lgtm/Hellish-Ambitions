@@ -1,6 +1,6 @@
 extends RefCounted
 class_name HellTheme
-## Shared dark-fantasy UI styling helpers for Hellish Ambitions.
+## Shared dark-fantasy UI styling helpers, icon badges, stat chips, and grade stamps.
 
 const COL_BG_DARK := Color(0.06, 0.04, 0.06, 0.95)
 const COL_PANEL := Color(0.11, 0.07, 0.10, 0.94)
@@ -14,6 +14,17 @@ const COL_TEXT := Color(0.94, 0.90, 0.88, 1.0)
 const COL_TEXT_DIM := Color(0.70, 0.63, 0.65, 1.0)
 const COL_HP_GREEN := Color(0.24, 0.78, 0.40, 1.0)
 const COL_TOXIC := Color(0.38, 0.85, 0.52, 1.0)
+const COL_ARCANE := Color(0.76, 0.48, 0.98, 1.0)
+const COL_XP_CYAN := Color(0.32, 0.80, 0.96, 1.0)
+
+const ICON_HC := "res://assets/art/icons/hc_coin.svg"
+const ICON_XP := "res://assets/art/icons/xp_crystal.svg"
+const ICON_STR := "res://assets/art/icons/stat_str.svg"
+const ICON_AGI := "res://assets/art/icons/stat_agi.svg"
+const ICON_INT := "res://assets/art/icons/stat_int.svg"
+const ICON_VIT := "res://assets/art/icons/stat_vit.svg"
+const ICON_BOSS := "res://assets/art/icons/boss_skull.svg"
+const ICON_DEF := "res://assets/art/icons/shield_def.svg"
 
 
 static func make_panel(
@@ -44,10 +55,10 @@ static func style_button(
 	accent: Color = COL_CRIMSON,
 	bg_base: Color = Color(0.18, 0.08, 0.11, 1.0)
 ) -> void:
-	var normal := make_panel(bg_base, accent, 2, 6, 14, 8)
-	var hover := make_panel(bg_base.lightened(0.12), accent.lightened(0.18), 2, 6, 14, 8)
-	var pressed := make_panel(bg_base.darkened(0.22), COL_EMBER, 2, 6, 14, 8)
-	var disabled := make_panel(Color(0.10, 0.09, 0.11, 0.75), Color(0.28, 0.25, 0.28, 0.6), 1, 6, 14, 8)
+	var normal := make_panel(bg_base, accent, 2, 6, 12, 7)
+	var hover := make_panel(bg_base.lightened(0.12), accent.lightened(0.18), 2, 6, 12, 7)
+	var pressed := make_panel(bg_base.darkened(0.22), COL_EMBER, 2, 6, 12, 7)
+	var disabled := make_panel(Color(0.10, 0.09, 0.11, 0.75), Color(0.28, 0.25, 0.28, 0.6), 1, 6, 12, 7)
 
 	btn.add_theme_stylebox_override("normal", normal)
 	btn.add_theme_stylebox_override("hover", hover)
@@ -87,3 +98,48 @@ static func make_label(text: String, size: int = 16, col: Color = COL_TEXT, alig
 	lbl.add_theme_constant_override("shadow_offset_x", 1)
 	lbl.add_theme_constant_override("shadow_offset_y", 2)
 	return lbl
+
+
+static func make_icon_rect(icon_path: String, px_size: int = 22) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.custom_minimum_size = Vector2(px_size, px_size)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if ResourceLoader.exists(icon_path):
+		tr.texture = load(icon_path)
+	return tr
+
+
+static func make_icon_pill(icon_path: String, text: String, accent: Color = COL_GOLD, font_size: int = 15) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", make_panel(Color(0.08, 0.05, 0.08, 0.92), accent.darkened(0.25), 2, 14, 10, 4))
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 6)
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	pc.add_child(hb)
+	hb.add_child(make_icon_rect(icon_path, font_size + 5))
+	var lbl := make_label(text, font_size, accent)
+	lbl.name = "ValueLabel"
+	hb.add_child(lbl)
+	return pc
+
+
+static func make_stat_chip(title: String, value: String, accent: Color = COL_TEXT) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", make_panel(Color(0.12, 0.07, 0.10, 0.90), Color(0.30, 0.20, 0.26), 1, 6, 8, 4))
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 1)
+	pc.add_child(vb)
+	vb.add_child(make_label(title, 11, COL_TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(make_label(value, 15, accent, HORIZONTAL_ALIGNMENT_CENTER))
+	return pc
+
+
+static func make_grade_badge(grade: String, font_size: int = 18) -> PanelContainer:
+	var info := GameData.get_grade_info(grade) if grade != "" else {"color": COL_IRON}
+	var col: Color = info["color"]
+	var pc := PanelContainer.new()
+	pc.custom_minimum_size = Vector2(54, 34)
+	pc.add_theme_stylebox_override("panel", make_panel(Color(0.08, 0.03, 0.06, 0.96), col, 2, 6, 8, 3))
+	pc.add_child(make_label(grade if grade != "" else "—", font_size, col, HORIZONTAL_ALIGNMENT_CENTER))
+	return pc

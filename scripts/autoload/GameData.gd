@@ -312,8 +312,93 @@ const CUTSCENES := {
 }
 
 
+const GRADES := [
+	{"grade": "SSS", "min_score": 95.0, "mult": 3.00, "color": Color(1.0, 0.24, 0.36), "desc": "OVERWHELMING PERFECTION!"},
+	{"grade": "SS",  "min_score": 86.0, "mult": 2.60, "color": Color(1.0, 0.78, 0.20), "desc": "HELLISH MASTERY!"},
+	{"grade": "S",   "min_score": 76.0, "mult": 2.25, "color": Color(1.0, 0.62, 0.16), "desc": "BRUTAL EFFICIENCY!"},
+	{"grade": "A",   "min_score": 65.0, "mult": 1.90, "color": Color(0.95, 0.44, 0.22), "desc": "SHARP EXECUTION"},
+	{"grade": "B",   "min_score": 52.0, "mult": 1.60, "color": Color(0.55, 0.82, 0.98), "desc": "SOLID CLEAR"},
+	{"grade": "C",   "min_score": 38.0, "mult": 1.35, "color": Color(0.68, 0.85, 0.62), "desc": "SCRAPPY SURVIVOR"},
+	{"grade": "D",   "min_score": 24.0, "mult": 1.15, "color": Color(0.76, 0.70, 0.72), "desc": "ROUGH BRAWL"},
+	{"grade": "F",   "min_score": 0.0,  "mult": 1.00, "color": Color(0.56, 0.48, 0.52), "desc": "BARELY MADE IT"}
+]
+
+const GRADE_ORDER := ["F", "D", "C", "B", "A", "S", "SS", "SSS"]
+
+
+func get_grade_info(grade: String) -> Dictionary:
+	for g in GRADES:
+		if g["grade"] == grade:
+			return g
+	return GRADES[GRADES.size() - 1]
+
+
+func is_grade_better(new_grade: String, old_grade: String) -> bool:
+	return GRADE_ORDER.find(new_grade) > GRADE_ORDER.find(old_grade)
+
+
+func evaluate_mission_grade(
+	elapsed_sec: float,
+	par_sec: float,
+	dmg_taken: int,
+	max_hp: int,
+	dmg_dealt: int,
+	parries: int,
+	dodges: int,
+	heals_used: int
+) -> Dictionary:
+	# Calibrated so normal on-level play scores C..A, skillful parry play scores S..SS,
+	# and SSS (>= 95) demands blazing clear speed (<45% par), tiny damage taken, and massive DPS!
+	var time_ratio := elapsed_sec / maxf(10.0, par_sec)
+	var speed_pts := clampf((1.45 - time_ratio) / 1.05, 0.0, 1.0) * 44.0
+
+	var hp_loss_ratio := float(dmg_taken) / maxf(1.0, float(max_hp))
+	var survival_pts := clampf(1.0 - hp_loss_ratio * 0.72, 0.0, 1.0) * 32.0
+
+	var dps := float(dmg_dealt) / maxf(4.0, elapsed_sec)
+	var target_dps := maxf(25.0, float(dmg_dealt) / maxf(8.0, par_sec * 0.52))
+	var offense_pts := clampf(dps / target_dps, 0.0, 1.0) * 16.0
+
+	var style_pts := minf(12.0, float(parries) * 2.5 + float(dodges) * 1.2 + (4.0 if heals_used == 0 and dmg_taken < int(max_hp * 0.25) else 0.0))
+
+	var total := speed_pts + survival_pts + offense_pts + style_pts
+	for g in GRADES:
+		if total >= float(g["min_score"]):
+			return {
+				"grade": g["grade"],
+				"mult": g["mult"],
+				"color": g["color"],
+				"desc": g["desc"],
+				"score": int(round(total)),
+				"dps": int(round(dps))
+			}
+	return {"grade": "F", "mult": 1.0, "color": Color(0.56, 0.48, 0.52), "desc": "BARELY MADE IT", "score": int(round(total)), "dps": int(round(dps))}
+
+
 func _ready() -> void:
 	_build_missions()
+
+
+func _expand_waves(base_waves: Array, is_boss: bool) -> Array:
+	# Expands 2-3 wave templates into rich ~3x longer 7-9 wave Postknight-style stage runs!
+	var out: Array = []
+	if is_boss:
+		var pre := base_waves.slice(0, max(1, base_waves.size() - 1))
+		var boss_wave: Array = base_waves[base_waves.size() - 1]
+		for r in range(3):
+			for w in pre:
+				out.append(w.duplicate())
+		out.append(boss_wave.duplicate())
+		return out
+	# 3 full escalating cycles (6 to 9 waves)
+	for r in range(3):
+		for w in base_waves:
+			var wave_copy: Array = w.duplicate()
+			# Slight escalation on final cycle
+			if r == 2 and wave_copy.size() < 4:
+				wave_copy.append(wave_copy[0])
+			out.append(wave_copy)
+	return out
 
 
 func _build_missions() -> void:
@@ -332,7 +417,7 @@ func _build_missions() -> void:
 
 	for i in range(1, 26):
 		var code := "1-%d" % i
-		var waves: Array = []
+		var base_waves: Array = []
 		var music := "layer1_ruins"
 		var pre_cutscene := ""
 		var post_cutscene := ""
@@ -340,30 +425,30 @@ func _build_missions() -> void:
 
 		if i == 1:
 			pre_cutscene = "intro_awakening"
-			waves = [["hellrat", "hellrat"], ["hellrat", "hellrat"]]
+			base_waves = [["hellrat", "hellrat"], ["hellrat", "hellrat", "hellrat"]]
 		elif i == 2:
-			waves = [["hellrat", "hellrat"], ["hellrat", "hellrat", "hellrat"]]
+			base_waves = [["hellrat", "hellrat"], ["hellrat", "hellrat", "hellrat"]]
 		elif i == 3:
-			waves = [["hellrat", "hell_raccoon"], ["hell_raccoon", "hellrat"], ["hell_raccoon", "hell_raccoon"]]
+			base_waves = [["hellrat", "hell_raccoon"], ["hell_raccoon", "hellrat"], ["hell_raccoon", "hell_raccoon"]]
 		elif i == 4:
-			waves = [["hellrat", "hell_gull"], ["hell_raccoon", "hell_gull"], ["hell_gull", "hell_raccoon", "hellrat"]]
+			base_waves = [["hellrat", "hell_gull"], ["hell_raccoon", "hell_gull"], ["hell_gull", "hell_raccoon", "hellrat"]]
 		elif i == 5:
 			post_cutscene = "mission_5_werewolves"
-			waves = [["hellrat", "hell_raccoon", "hell_gull"], ["hell_raccoon", "hell_gull", "hell_gull"], ["hell_raccoon", "hell_raccoon", "hell_gull"]]
+			base_waves = [["hellrat", "hell_raccoon", "hell_gull"], ["hell_raccoon", "hell_gull", "hell_gull"], ["hell_raccoon", "hell_raccoon", "hell_gull"]]
 		elif i <= 10:
-			waves = [
+			base_waves = [
 				["hellrat", "hell_raccoon", "werewolf_scout"],
 				["hell_gull", "werewolf_scout", "hell_raccoon"],
 				["werewolf_scout", "werewolf_scout", "hell_gull"]
 			]
 		elif i <= 17:
-			waves = [
+			base_waves = [
 				["werewolf_scout", "hell_gull", "hell_raccoon"],
 				["werewolf_scout", "werewolf_brute"],
 				["werewolf_scout", "hell_gull", "werewolf_brute"]
 			]
 		elif i < 25:
-			waves = [
+			base_waves = [
 				["werewolf_scout", "werewolf_scout", "hell_gull"],
 				["werewolf_brute", "werewolf_scout", "hell_gull"],
 				["werewolf_brute", "werewolf_brute", "werewolf_scout"]
@@ -372,12 +457,13 @@ func _build_missions() -> void:
 			music = "boss_werewolf"
 			pre_cutscene = "layer1_boss_intro"
 			post_cutscene = "layer2_arrival"
-			waves = [
+			base_waves = [
 				["werewolf_scout", "werewolf_scout", "hell_gull"],
 				["werewolf_brute", "werewolf_scout"],
 				["alpha_wolf", "werewolf_scout"]
 			]
 
+		var waves := _expand_waves(base_waves, is_boss)
 		var m := {
 			"id": code,
 			"mission_num": mission_num,
@@ -389,8 +475,9 @@ func _build_missions() -> void:
 			"is_boss": is_boss,
 			"scale_mult": 1.0 + float(i - 1) * 0.085,
 			"waves": waves,
-			"bonus_hc": 25 + i * 10 + (150 if is_boss else 0),
-			"bonus_xp": 20 + i * 9 + (120 if is_boss else 0),
+			"par_time": float(waves.size()) * 9.5 + (22.0 if is_boss else 0.0),
+			"bonus_hc": 45 + i * 14 + (200 if is_boss else 0),
+			"bonus_xp": 35 + i * 12 + (160 if is_boss else 0),
 			"music": music,
 			"pre_cutscene": pre_cutscene,
 			"post_cutscene": post_cutscene,
@@ -436,35 +523,36 @@ func _build_missions() -> void:
 	for j in range(1, 26):
 		var code2 := "2-%d" % j
 		var is_boss2 := (j == 25)
-		var waves2: Array = []
+		var base_waves2: Array = []
 		var music2 := "boss_werewolf" if is_boss2 else "layer2_inferno"
 		var post_cs := "layer2_victory" if is_boss2 else ""
 
 		if j <= 6:
-			waves2 = [
+			base_waves2 = [
 				["ash_hound", "iron_raider"],
 				["ash_hound", "gothic_gargoyle"],
 				["iron_raider", "ash_hound", "gothic_gargoyle"]
 			]
 		elif j <= 14:
-			waves2 = [
+			base_waves2 = [
 				["ash_hound", "gothic_gargoyle", "iron_raider"],
 				["cinder_brute", "ash_hound"],
 				["cinder_brute", "gothic_gargoyle", "iron_raider"]
 			]
 		elif j < 25:
-			waves2 = [
+			base_waves2 = [
 				["cinder_brute", "ash_hound", "gothic_gargoyle"],
 				["iron_raider", "cinder_brute", "gothic_gargoyle"],
 				["cinder_brute", "cinder_brute", "ash_hound"]
 			]
 		else:
-			waves2 = [
+			base_waves2 = [
 				["cinder_brute", "gothic_gargoyle", "iron_raider"],
 				["cinder_brute", "ash_hound", "gothic_gargoyle"],
 				["spire_warden", "gothic_gargoyle"]
 			]
 
+		var waves2 := _expand_waves(base_waves2, is_boss2)
 		var m2 := {
 			"id": code2,
 			"mission_num": mission_num,
@@ -476,8 +564,9 @@ func _build_missions() -> void:
 			"is_boss": is_boss2,
 			"scale_mult": 1.0 + float(j - 1) * 0.08,
 			"waves": waves2,
-			"bonus_hc": 95 + j * 18 + (400 if is_boss2 else 0),
-			"bonus_xp": 80 + j * 14 + (350 if is_boss2 else 0),
+			"par_time": float(waves2.size()) * 10.5 + (28.0 if is_boss2 else 0.0),
+			"bonus_hc": 140 + j * 24 + (500 if is_boss2 else 0),
+			"bonus_xp": 115 + j * 18 + (420 if is_boss2 else 0),
 			"music": music2,
 			"pre_cutscene": "",
 			"post_cutscene": post_cs,
@@ -491,6 +580,7 @@ func _build_missions() -> void:
 		if sidequests_after.has(j):
 			var sq: Dictionary = sidequests_after[j]
 			var sq_code: String = sq["code"]
+			var sq_waves := _expand_waves(sq["waves"], false)
 			var m_sq := {
 				"id": sq_code,
 				"mission_num": mission_num,
@@ -501,9 +591,10 @@ func _build_missions() -> void:
 				"is_sidequest": true,
 				"is_boss": false,
 				"scale_mult": 0.95 + float(j - 1) * 0.075,
-				"waves": sq["waves"],
-				"bonus_hc": 120 + j * 14,
-				"bonus_xp": 95 + j * 12,
+				"waves": sq_waves,
+				"par_time": float(sq_waves.size()) * 10.0,
+				"bonus_hc": 160 + j * 18,
+				"bonus_xp": 130 + j * 15,
 				"music": "layer2_inferno",
 				"pre_cutscene": "",
 				"post_cutscene": sq["post_cutscene"],
