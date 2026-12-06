@@ -86,6 +86,11 @@ func _run_tests() -> void:
 
 	var combat_node = main_inst._current_scene
 	_assert(combat_node.active and combat_node.enemies.size() >= 2, "Mobs spawn immediately after cutscene")
+	_assert(combat_node.vfx_mgr != null, "VfxManager GPUParticles2D node mounted")
+	_assert(combat_node.neil_rig._skeleton != null, "Neil Skeleton2D created")
+	_assert(combat_node.neil_rig._ik_managers.size() == 3, "Neil has 3 EasyIKManager TWO_BONE_IK chains")
+	_assert(combat_node.neil_rig._meshes.size() == 4, "Neil has 4 weighted deformable Polygon2D meshes")
+	_assert(combat_node.neil_rig._anim_player.has_animation(&"run") and combat_node.neil_rig._anim_player.has_animation(&"flurry_kick"), "AnimationPlayer clips authored")
 	var x_before: float = float(combat_node.enemies[0]["x"])
 	combat_node.use_dash_punch()
 	for _f in range(6):
@@ -98,7 +103,7 @@ func _run_tests() -> void:
 	await process_frame
 	main_inst.queue_free()
 	await process_frame
-	print("[OK] End-to-end Cutscene -> Mob Spawn -> Dash-Punch Acceleration & Skills verified")
+	print("[OK] End-to-end Skeleton2D + EasyIK + AnimationPlayer + GPUParticles2D + Dash-Punch verified")
 
 	# 6. Exercise WorldMapScene & BaseBuilderScene cleanly with grades & stats
 	gs.complete_mission("1-5", "SS")

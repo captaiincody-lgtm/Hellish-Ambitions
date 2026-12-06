@@ -129,6 +129,7 @@ var hc_loot_label: Label
 var mission_title_label: Label
 var raid_def_label: Label
 var parry_prompt_label: Label
+var vfx_mgr: VfxManager
 var skill_btns: Dictionary = {}
 var result_panel: PanelContainer
 
@@ -136,6 +137,10 @@ var result_panel: PanelContainer
 func _ready() -> void:
 	if ResourceLoader.exists(HellTheme.ICON_HC):
 		hc_icon_tex = load(HellTheme.ICON_HC)
+	vfx_mgr = VfxManager.new()
+	vfx_mgr.name = "VfxManager"
+	vfx_mgr.z_index = 5
+	add_child(vfx_mgr)
 	_build_hud()
 	call_deferred("_ensure_started")
 
@@ -416,6 +421,8 @@ func _process(delta: float) -> void:
 			if footstep_timer <= 0.0:
 				footstep_timer = 0.22
 				_spawn_smoke(Vector2(NEIL_BASE_X - 18.0, GROUND_Y - 4.0), Color(0.55, 0.48, 0.52, 0.42), 11.0)
+				if vfx_mgr != null:
+					vfx_mgr.spawn_footstep_dust(Vector2(NEIL_BASE_X - 18.0, GROUND_Y - 2.0))
 		else:
 			if neil_rig.state_timer <= 0.0:
 				neil_rig.anim_state = "idle"
@@ -519,6 +526,8 @@ func _resolve_enemy_attack(idx: int) -> void:
 		_spawn_shock_ring(p_pos, 10.0, 92.0, HellTheme.COL_CRIMSON_BRIGHT, 5.0, 0.25)
 		_spawn_sparks(p_pos, HellTheme.COL_GOLD, 26, 360.0)
 		_spawn_slash_arc(p_pos + Vector2(22, 0), 72.0, HellTheme.COL_GOLD)
+		if vfx_mgr != null:
+			vfx_mgr.spawn_parry_clang(p_pos)
 		_spawn_floater(Vector2(NEIL_BASE_X, GROUND_Y - 125), "PARRY! +35 HF", HellTheme.COL_GOLD, 25)
 		_damage_enemy(idx, counter_dmg, true, "COUNTER ")
 		if hellfire >= 100.0:
@@ -591,6 +600,8 @@ func _consume_overdrive() -> float:
 		var c := neil_rig.position + Vector2(20, -56)
 		_spawn_shock_ring(c, 24.0, 210.0, HellTheme.COL_CRIMSON_BRIGHT, 9.0, 0.42)
 		_spawn_sparks(c, HellTheme.COL_EMBER, 34, 380.0)
+		if vfx_mgr != null:
+			vfx_mgr.spawn_stomp_eruption(c)
 		_spawn_floater(neil_rig.position + Vector2(0, -140), "INFERNAL OVERDRIVE x2!", HellTheme.COL_EMBER, 24)
 		return 2.0 * GameState.get_magic_mult()
 	return 1.0
@@ -616,6 +627,8 @@ func use_dash_punch() -> void:
 	AudioManager.play_sfx("dash_punch", 0.06)
 	_spawn_shock_ring(Vector2(NEIL_BASE_X, GROUND_Y - 54), 12.0, 88.0, HellTheme.COL_EMBER, 5.5, 0.24)
 	_spawn_sparks(Vector2(NEIL_BASE_X - 18, GROUND_Y - 54), HellTheme.COL_EMBER, 18, 280.0, Vector2(-1.0, 0.0))
+	if vfx_mgr != null:
+		vfx_mgr.spawn_dash_fire(Vector2(NEIL_BASE_X - 24, GROUND_Y - 54))
 
 
 func _resolve_dash_punch_impact() -> void:
@@ -627,6 +640,8 @@ func _resolve_dash_punch_impact() -> void:
 	_spawn_sparks(impact_pos, HellTheme.COL_EMBER, 30, 390.0, Vector2(0.7, -0.3))
 	_spawn_slash_arc(impact_pos, 78.0, HellTheme.COL_EMBER)
 	_spawn_smoke(Vector2(impact_pos.x, GROUND_Y - 12.0), Color(0.95, 0.45, 0.16, 0.55), 24.0)
+	if vfx_mgr != null:
+		vfx_mgr.spawn_hit_sparks(impact_pos, HellTheme.COL_EMBER, true)
 
 	var dmg := int(float(GameState.get_attack()) * 2.15 * dash_mult)
 	var hit_any := false
@@ -656,6 +671,8 @@ func _resolve_flurry_single_hit(is_finisher: bool) -> void:
 	var col := HellTheme.COL_CRIMSON_BRIGHT if is_finisher else HellTheme.COL_GOLD
 	_spawn_slash_arc(kick_pos, 74.0 if is_finisher else 56.0, col)
 	_spawn_sparks(kick_pos, col, 16 if is_finisher else 10, 320.0, Vector2(0.8, -0.2))
+	if vfx_mgr != null:
+		vfx_mgr.spawn_hit_sparks(kick_pos, col, is_finisher)
 	if is_finisher:
 		_spawn_shock_ring(kick_pos, 14.0, 125.0, HellTheme.COL_CRIMSON_BRIGHT, 6.5, 0.28)
 
@@ -684,11 +701,13 @@ func _resolve_stomp_impact() -> void:
 	_add_shake(0.32, 14.0)
 	hitstop_timer = 0.065
 
-	# Full Stomp Shockwave + Cracked Ground Flame Pillars!
+	# Full Stomp Shockwave + GPU Volcanic Ground Eruption!
 	var center := Vector2(NEIL_BASE_X + 54.0, GROUND_Y - 8.0)
 	_spawn_shock_ring(center, 22.0, 285.0, HellTheme.COL_CRIMSON_BRIGHT, 9.0, 0.42, true)
 	_spawn_shock_ring(center, 14.0, 195.0, HellTheme.COL_GOLD, 6.0, 0.34, true)
 	_spawn_sparks(center, HellTheme.COL_EMBER, 38, 420.0, Vector2(0.0, -1.0))
+	if vfx_mgr != null:
+		vfx_mgr.spawn_stomp_eruption(center)
 	for px in [-90.0, -30.0, 35.0, 100.0, 170.0]:
 		_spawn_smoke(Vector2(center.x + px, GROUND_Y - 12.0), Color(1.0, 0.32, 0.14, 0.72), 28.0, true)
 
@@ -721,6 +740,8 @@ func use_socia_assist() -> void:
 	_spawn_slash_arc(slash_p, 88.0, Color(0.98, 0.24, 0.40))
 	_spawn_slash_arc(slash_p + Vector2(20, -14), 76.0, HellTheme.COL_GOLD)
 	_spawn_sparks(slash_p, Color(0.98, 0.30, 0.42), 26, 340.0)
+	if vfx_mgr != null:
+		vfx_mgr.spawn_hit_sparks(slash_p, Color(0.98, 0.24, 0.40), true)
 	var dmg := int((float(GameState.get_attack()) * 1.9 + float(GameState.get_magic_attack()) * 1.1) * GameState.get_magic_mult())
 	for i in range(enemies.size() - 1, -1, -1):
 		if float(enemies[i]["x"]) - NEIL_BASE_X <= 320.0:
@@ -763,6 +784,8 @@ func use_heal() -> void:
 	AudioManager.play_sfx("potion_drink", 0.04)
 	_spawn_shock_ring(neil_rig.position + Vector2(0, -56), 14.0, 95.0, HellTheme.COL_HP_GREEN, 5.0, 0.34)
 	_spawn_sparks(neil_rig.position + Vector2(0, -48), HellTheme.COL_HP_GREEN, 20, 210.0, Vector2(0.0, -1.0))
+	if vfx_mgr != null:
+		vfx_mgr.spawn_heal_aura(neil_rig.position + Vector2(0, -40))
 	_spawn_floater(neil_rig.position + Vector2(0, -112), "+%d HP" % amt, HellTheme.COL_HP_GREEN, 22)
 
 
@@ -809,6 +832,8 @@ func _update_projectiles(delta: float) -> void:
 				_spawn_shock_ring(pos, 20.0, rad, p["col"], 10.0, 0.42)
 				_spawn_shock_ring(pos, 12.0, rad * 0.65, HellTheme.COL_GOLD, 6.0, 0.30)
 				_spawn_sparks(pos, p["col"], 42, 460.0)
+				if vfx_mgr != null:
+					vfx_mgr.spawn_bomb_blast(pos, p["col"])
 				for s in range(6):
 					_spawn_smoke(pos + Vector2(randf_range(-40, 40), randf_range(-25, 10)), Color(0.22, 0.14, 0.16, 0.72), randf_range(26.0, 44.0))
 				for j in range(enemies.size() - 1, -1, -1):
@@ -838,6 +863,8 @@ func _damage_enemy(idx: int, dmg: int, is_crit: bool, prefix: String = "") -> vo
 	AudioManager.play_sfx("enemy_hit", 0.12, -3.0)
 	var hit_p := Vector2(float(e["x"]), GROUND_Y - 52.0)
 	_spawn_sparks(hit_p, HellTheme.COL_GOLD if is_crit else HellTheme.COL_EMBER, 14 if is_crit else 8, 300.0 if is_crit else 210.0)
+	if vfx_mgr != null:
+		vfx_mgr.spawn_hit_sparks(hit_p, HellTheme.COL_GOLD if is_crit else HellTheme.COL_EMBER, is_crit)
 	if is_crit:
 		_spawn_shock_ring(hit_p, 8.0, 56.0, HellTheme.COL_GOLD, 3.5, 0.18)
 	_spawn_floater(
