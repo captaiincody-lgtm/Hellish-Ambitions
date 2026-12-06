@@ -1,6 +1,6 @@
 extends CanvasLayer
 class_name DialogueOverlay
-## Illustrated dark-fantasy cutscene dialogue overlay with portraits & typewriter text.
+## Illustrated dark-fantasy cutscene dialogue overlay with portraits, typewriter text & Next/Skip controls.
 
 signal cutscene_finished
 
@@ -16,6 +16,7 @@ var _portrait_frame: PanelContainer
 var _speaker_lbl: Label
 var _text_lbl: RichTextLabel
 var _hint_lbl: Label
+var _next_btn: Button
 var _skip_btn: Button
 
 
@@ -46,11 +47,13 @@ func _build_ui() -> void:
 
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 18)
+	hbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	box.add_child(hbox)
 
 	_portrait_frame = PanelContainer.new()
 	_portrait_frame.custom_minimum_size = Vector2(180, 180)
 	_portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_portrait_frame.add_theme_stylebox_override("panel", HellTheme.make_panel(Color(0.05, 0.03, 0.05), HellTheme.COL_EMBER, 3, 10, 4, 4))
 	hbox.add_child(_portrait_frame)
 
@@ -58,19 +61,30 @@ func _build_ui() -> void:
 	_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_portrait_rect.custom_minimum_size = Vector2(170, 170)
+	_portrait_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_portrait_frame.add_child(_portrait_rect)
 
 	var vbox := VBoxContainer.new()
 	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vbox.add_theme_constant_override("separation", 8)
+	vbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	hbox.add_child(vbox)
 
 	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 10)
+	top_row.mouse_filter = Control.MOUSE_FILTER_PASS
 	vbox.add_child(top_row)
 
 	_speaker_lbl = HellTheme.make_label("Narrator", 24, HellTheme.COL_EMBER)
 	_speaker_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_speaker_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_row.add_child(_speaker_lbl)
+
+	_next_btn = Button.new()
+	_next_btn.text = "Next >"
+	HellTheme.style_button(_next_btn, HellTheme.COL_GOLD, Color(0.20, 0.09, 0.11))
+	_next_btn.pressed.connect(_advance)
+	top_row.add_child(_next_btn)
 
 	_skip_btn = Button.new()
 	_skip_btn.text = "Skip >>"
@@ -82,14 +96,15 @@ func _build_ui() -> void:
 	_text_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_text_lbl.bbcode_enabled = false
 	_text_lbl.fit_content = false
+	_text_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_text_lbl.add_theme_font_size_override("normal_font_size", 20)
 	_text_lbl.add_theme_color_override("default_color", HellTheme.COL_TEXT)
 	vbox.add_child(_text_lbl)
 
-	_hint_lbl = HellTheme.make_label("[Click / Space / Enter to Continue]", 14, HellTheme.COL_TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	_hint_lbl = HellTheme.make_label("[Click Anywhere / Space / Enter to Continue]", 14, HellTheme.COL_TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	_hint_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(_hint_lbl)
 
-	# Fullscreen click area behind skip button
 	dimmer.gui_input.connect(_on_gui_input)
 	box.gui_input.connect(_on_gui_input)
 
@@ -135,6 +150,7 @@ func _show_line() -> void:
 	_shown_chars = 0.0
 	_text_lbl.text = ""
 	_typing = true
+	_next_btn.text = "Finish >" if _index == _lines.size() - 1 else "Next >"
 	AudioManager.play_sfx("ui_click", 0.08, -4.0)
 
 
@@ -156,7 +172,7 @@ func _on_gui_input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER)):
+	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER)):
 		get_viewport().set_input_as_handled()
 		_advance()
 

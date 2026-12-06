@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<defs>
+  <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#584752"/>
+    <stop offset="60%" stop-color="#362831"/>
+    <stop offset="100%" stop-color="#1e151b"/>
+  </linearGradient>
+  <linearGradient id="furSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#a8b0bc"/>
+    <stop offset="55%" stop-color="#6e7684"/>
+    <stop offset="100%" stop-color="#3f4450"/>
+  </linearGradient>
+  <linearGradient id="furRaccoon" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#76727c"/>
+    <stop offset="65%" stop-color="#48434e"/>
+    <stop offset="100%" stop-color="#27222b"/>
+  </linearGradient>
+  <linearGradient id="crimsonGlow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ff6b35"/>
+    <stop offset="55%" stop-color="#e01e37"/>
+    <stop offset="100%" stop-color="#7a0d1c"/>
+  </linearGradient>
+  <linearGradient id="steelDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7c7a88"/>
+    <stop offset="50%" stop-color="#464250"/>
+    <stop offset="100%" stop-color="#231f2a"/>
+  </linearGradient>
+  <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#8b8896"/>
+    <stop offset="55%" stop-color="#565260"/>
+    <stop offset="100%" stop-color="#2d2934"/>
+  </linearGradient>
+  <linearGradient id="leatherGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#784232"/>
+    <stop offset="100%" stop-color="#3a1c16"/>
+  </linearGradient>
+  <radialGradient id="eyeRed" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff4b0"/>
+    <stop offset="45%" stop-color="#ff3b28"/>
+    <stop offset="100%" stop-color="#a80016"/>
+  </radialGradient>
+  <radialGradient id="eyeAmber" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff7c2"/>
+    <stop offset="50%" stop-color="#ffae1a"/>
+    <stop offset="100%" stop-color="#c94b00"/>
+  </radialGradient>
+</defs>
+
+  <!-- Silver-Grey Lupine Tail -->
+  <path d="M114 248 C48 256, 22 204, 48 158 C78 172, 102 202, 128 220 Z" fill="url(#furSilver)" stroke="#120912" stroke-width="9"/>
+  <!-- Athletic Muscular Legs + Leather Greave Straps -->
+  <path d="M138 248 L108 310 L114 368 L150 368 L154 312 L180 264 Z" fill="#5e6573" stroke="#120912" stroke-width="8"/>
+  <path d="M196 248 L224 308 L244 368 L282 368 L266 306 L238 246 Z" fill="url(#furSilver)" stroke="#120912" stroke-width="8"/>
+  <path d="M112 316 L152 320 M228 314 L268 318" stroke="#4a1e18" stroke-width="10"/>
+  <!-- Muscular Athletic Torso + Sparse Dark Fantasy Leather Harness & Bone Collar -->
+  <path d="M134 246 C126 178, 146 118, 214 118 C258 118, 266 176, 244 248 C218 268, 158 268, 134 246 Z" fill="url(#furSilver)" stroke="#120912" stroke-width="9"/>
+  <!-- Leather Straps & Loincloth -->
+  <path d="M144 134 L236 226 M236 134 L144 226" stroke="url(#leatherGrad)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M136 232 Q192 252 246 234 L252 268 L222 256 L192 284 L162 256 L132 268 Z" fill="url(#leatherGrad)" stroke="#120912" stroke-width="7"/>
+  <!-- Spiked Shoulder Guard -->
+  <path d="M124 130 C138 96, 178 96, 196 126 L180 162 L126 156 Z" fill="url(#leatherGrad)" stroke="#120912" stroke-width="7"/>
+  <polygon points="138,104 124,68 156,96" fill="#e8dfd0" stroke="#120912" stroke-width="5"/>
+  <polygon points="164,98 168,62 186,98" fill="#e8dfd0" stroke="#120912" stroke-width="5"/>
+  <!-- Bone Skull Trophy at Collar -->
+  <circle cx="204" cy="144" r="14" fill="#efe6d5" stroke="#120912" stroke-width="5"/>
+  <circle cx="199" cy="142" r="3" fill="#120912"/>
+  <circle cx="209" cy="142" r="3" fill="#120912"/>
+  <!-- Fierce Wolf-Woman Head & Flowing Mane -->
+  <path d="M150 96 C140 124, 152 156, 176 154 L198 124 Z" fill="#525866" stroke="#120912" stroke-width="7"/>
+  <polygon points="184,96 168,26 218,74" fill="url(#furSilver)" stroke="#120912" stroke-width="8" stroke-linejoin="round"/>
+  <polygon points="228,86 244,20 272,78" fill="url(#furSilver)" stroke="#120912" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M180 108 C192 64, 258 62, 290 96 L346 120 C348 138, 332 152, 300 156 L260 170 L200 154 Z" fill="url(#furSilver)" stroke="#120912" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Battle Scar + Glowing Amber Eye -->
+  <path d="M254 84 L274 128" stroke="#9e1b2a" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="266" cy="108" rx="13" ry="8" fill="url(#eyeAmber)" stroke="#120912" stroke-width="4"/>
+  <!-- Snarling Fangs -->
+  <path d="M274 134 L336 132 L320 156 L270 152 Z" fill="#730d1c" stroke="#120912" stroke-width="5"/>
+  <polygon points="288,132 296,154 305,132" fill="#fff"/>
+  <polygon points="312,132 320,150 328,132" fill="#fff"/>
+  <!-- Muscular Clawed Gauntlet Arm -->
+  <path d="M220 156 L300 172 L332 214 L282 228 L208 194 Z" fill="url(#furSilver)" stroke="#120912" stroke-width="8"/>
+  <path d="M266 172 L308 186 L296 218 L254 202 Z" fill="url(#leatherGrad)" stroke="#120912" stroke-width="6"/>
+  <path d="M324 196 L372 182 M330 212 L378 214 M320 226 L364 244" stroke="#fff7ec" stroke-width="7" stroke-linecap="round"/>
+
+</svg>

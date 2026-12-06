@@ -90,8 +90,23 @@ var skill_btns: Dictionary = {}
 var result_panel: PanelContainer
 
 
+var mission_started: bool = false
+
+
 func _ready() -> void:
 	_build_hud()
+	call_deferred("_ensure_started")
+
+
+func _ensure_started() -> void:
+	if not mission_started:
+		start_mission()
+
+
+func start_mission() -> void:
+	if mission_started:
+		return
+	mission_started = true
 	_setup_mission()
 
 
@@ -165,7 +180,7 @@ func _setup_mission() -> void:
 	_update_skill_visibility()
 
 	var pre_cs: String = mission_data.get("pre_cutscene", "")
-	if pre_cs != "" and not GameState.seen_cutscenes.has(pre_cs):
+	if pre_cs != "" and not GameState.seen_cutscenes.has(pre_cs) and request_cutscene.get_connections().size() > 0:
 		waiting_cutscene = true
 		active = false
 		request_cutscene.emit(pre_cs)
@@ -204,7 +219,7 @@ func _spawn_wave(idx: int) -> void:
 		rig.facing = -1
 		var sc: float = float(tmpl.get("scale", 1.0))
 		rig.scale = Vector2(sc, sc)
-		var spawn_x := VIEW_W + 80.0 + float(i) * 110.0
+		var spawn_x := VIEW_W - 60.0 + float(i) * 115.0
 		rig.position = Vector2(spawn_x, GROUND_Y)
 		add_child(rig)
 

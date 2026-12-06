@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<defs>
+  <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#584752"/>
+    <stop offset="60%" stop-color="#362831"/>
+    <stop offset="100%" stop-color="#1e151b"/>
+  </linearGradient>
+  <linearGradient id="furSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#a8b0bc"/>
+    <stop offset="55%" stop-color="#6e7684"/>
+    <stop offset="100%" stop-color="#3f4450"/>
+  </linearGradient>
+  <linearGradient id="furRaccoon" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#76727c"/>
+    <stop offset="65%" stop-color="#48434e"/>
+    <stop offset="100%" stop-color="#27222b"/>
+  </linearGradient>
+  <linearGradient id="crimsonGlow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ff6b35"/>
+    <stop offset="55%" stop-color="#e01e37"/>
+    <stop offset="100%" stop-color="#7a0d1c"/>
+  </linearGradient>
+  <linearGradient id="steelDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7c7a88"/>
+    <stop offset="50%" stop-color="#464250"/>
+    <stop offset="100%" stop-color="#231f2a"/>
+  </linearGradient>
+  <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#8b8896"/>
+    <stop offset="55%" stop-color="#565260"/>
+    <stop offset="100%" stop-color="#2d2934"/>
+  </linearGradient>
+  <linearGradient id="leatherGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#784232"/>
+    <stop offset="100%" stop-color="#3a1c16"/>
+  </linearGradient>
+  <radialGradient id="eyeRed" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff4b0"/>
+    <stop offset="45%" stop-color="#ff3b28"/>
+    <stop offset="100%" stop-color="#a80016"/>
+  </radialGradient>
+  <radialGradient id="eyeAmber" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff7c2"/>
+    <stop offset="50%" stop-color="#ffae1a"/>
+    <stop offset="100%" stop-color="#c94b00"/>
+  </radialGradient>
+</defs>
+
+  <!-- Tattered Crimson War Cloak -->
+  <path d="M146 132 L46 348 L138 322 L176 354 L208 256 Z" fill="url(#crimsonGlow)" stroke="#120912" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Gothic Greaves -->
+  <path d="M138 254 L116 368 L164 368 L178 266 Z" fill="#241e2c" stroke="#120912" stroke-width="9"/>
+  <path d="M206 254 L228 368 L276 368 L250 264 Z" fill="url(#steelDark)" stroke="#120912" stroke-width="9"/>
+  <!-- Gothic Plate Cuirass -->
+  <path d="M122 252 L112 126 L264 126 L252 252 L190 278 Z" fill="url(#steelDark)" stroke="#120912" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M188 134 L188 266 M142 172 L234 172" stroke="#e01e37" stroke-width="8" stroke-linecap="round"/>
+  <!-- Spiked Crown Helmet -->
+  <polygon points="154,84 140,22 178,74" fill="#e01e37" stroke="#120912" stroke-width="6"/>
+  <polygon points="184,74 196,12 208,74" fill="#ff6b35" stroke="#120912" stroke-width="6"/>
+  <polygon points="214,76 244,24 234,86" fill="#e01e37" stroke="#120912" stroke-width="6"/>
+  <rect x="150" y="68" width="90" height="66" rx="14" fill="#2e2838" stroke="#120912" stroke-width="9"/>
+  <path d="M174 96 L232 96" stroke="#ffbe2e" stroke-width="10" stroke-linecap="round"/>
+  <!-- Hell-Halberd -->
+  <path d="M236 164 L306 184 L298 220 L228 202 Z" fill="url(#steelDark)" stroke="#120912" stroke-width="8"/>
+  <line x1="268" y1="364" x2="346" y2="34" stroke="#120912" stroke-width="20" stroke-linecap="round"/>
+  <line x1="268" y1="364" x2="346" y2="34" stroke="#665d72" stroke-width="10" stroke-linecap="round"/>
+  <path d="M332 68 L380 108 L352 178 L314 134 Z" fill="url(#crimsonGlow)" stroke="#120912" stroke-width="8" stroke-linejoin="round"/>
+
+</svg>

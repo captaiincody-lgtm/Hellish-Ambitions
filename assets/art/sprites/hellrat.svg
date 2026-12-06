@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 360">
+<defs>
+  <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#584752"/>
+    <stop offset="60%" stop-color="#362831"/>
+    <stop offset="100%" stop-color="#1e151b"/>
+  </linearGradient>
+  <linearGradient id="furSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#a8b0bc"/>
+    <stop offset="55%" stop-color="#6e7684"/>
+    <stop offset="100%" stop-color="#3f4450"/>
+  </linearGradient>
+  <linearGradient id="furRaccoon" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#76727c"/>
+    <stop offset="65%" stop-color="#48434e"/>
+    <stop offset="100%" stop-color="#27222b"/>
+  </linearGradient>
+  <linearGradient id="crimsonGlow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ff6b35"/>
+    <stop offset="55%" stop-color="#e01e37"/>
+    <stop offset="100%" stop-color="#7a0d1c"/>
+  </linearGradient>
+  <linearGradient id="steelDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7c7a88"/>
+    <stop offset="50%" stop-color="#464250"/>
+    <stop offset="100%" stop-color="#231f2a"/>
+  </linearGradient>
+  <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#8b8896"/>
+    <stop offset="55%" stop-color="#565260"/>
+    <stop offset="100%" stop-color="#2d2934"/>
+  </linearGradient>
+  <linearGradient id="leatherGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#784232"/>
+    <stop offset="100%" stop-color="#3a1c16"/>
+  </linearGradient>
+  <radialGradient id="eyeRed" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff4b0"/>
+    <stop offset="45%" stop-color="#ff3b28"/>
+    <stop offset="100%" stop-color="#a80016"/>
+  </radialGradient>
+  <radialGradient id="eyeAmber" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff7c2"/>
+    <stop offset="50%" stop-color="#ffae1a"/>
+    <stop offset="100%" stop-color="#c94b00"/>
+  </radialGradient>
+</defs>
+
+  <!-- Whip Tail -->
+  <path d="M98 256 C48 250, 26 210, 44 176 C56 154, 24 146, 20 128" fill="none" stroke="#120912" stroke-width="22" stroke-linecap="round"/>
+  <path d="M98 256 C48 250, 26 210, 44 176 C56 154, 24 146, 20 128" fill="none" stroke="#b85a64" stroke-width="11" stroke-linecap="round"/>
+  <!-- Back legs -->
+  <path d="M120 278 L98 334 L132 338 L146 286 Z" fill="#2a1e25" stroke="#120912" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Hunched Fur Body -->
+  <path d="M88 264 C84 188, 134 148, 212 162 C258 170, 286 206, 276 254 C264 294, 152 308, 88 264 Z" fill="url(#furDark)" stroke="#120912" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Fur Spikes on Back -->
+  <path d="M116 172 L106 144 L142 158 L150 132 L178 156 L196 134 L212 162" fill="#4e3d47" stroke="#120912" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Cel Highlight -->
+  <path d="M120 198 C150 176, 204 176, 238 196 C210 190, 154 196, 120 218 Z" fill="#735f6b" opacity="0.55"/>
+  <!-- Front Clawed Legs -->
+  <path d="M224 276 L246 332 L286 336 L264 282 Z" fill="#3d2e36" stroke="#120912" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M276 328 L296 334 M268 334 L288 342" stroke="#f0e8dc" stroke-width="5" stroke-linecap="round"/>
+  <!-- Tattered Ears -->
+  <path d="M214 172 C202 124, 236 112, 254 146 L242 152 L254 164 Z" fill="#9c4d57" stroke="#120912" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Snarling Rat Head & Snout -->
+  <path d="M218 184 C236 154, 282 154, 314 186 L362 212 C366 226, 352 240, 326 244 L298 256 L246 254 C222 246, 208 212, 218 184 Z" fill="url(#furDark)" stroke="#120912" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Snarling Jaw & Fangs -->
+  <path d="M286 228 L348 228 L334 252 L284 246 Z" fill="#6b1020" stroke="#120912" stroke-width="6"/>
+  <polygon points="300,226 308,248 317,226" fill="#fff7ec" stroke="#120912" stroke-width="4"/>
+  <polygon points="326,226 334,244 342,226" fill="#fff7ec" stroke="#120912" stroke-width="4"/>
+  <circle cx="356" cy="214" r="9" fill="#d96a78" stroke="#120912" stroke-width="5"/>
+  <!-- Glowing Crimson Eye -->
+  <ellipse cx="282" cy="196" rx="15" ry="11" fill="url(#eyeRed)" stroke="#120912" stroke-width="5"/>
+  <path d="M262 184 L302 192" stroke="#120912" stroke-width="7" stroke-linecap="round"/>
+
+</svg>

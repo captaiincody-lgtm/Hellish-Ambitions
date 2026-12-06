@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<defs>
+  <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#584752"/>
+    <stop offset="60%" stop-color="#362831"/>
+    <stop offset="100%" stop-color="#1e151b"/>
+  </linearGradient>
+  <linearGradient id="furSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#a8b0bc"/>
+    <stop offset="55%" stop-color="#6e7684"/>
+    <stop offset="100%" stop-color="#3f4450"/>
+  </linearGradient>
+  <linearGradient id="furRaccoon" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#76727c"/>
+    <stop offset="65%" stop-color="#48434e"/>
+    <stop offset="100%" stop-color="#27222b"/>
+  </linearGradient>
+  <linearGradient id="crimsonGlow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ff6b35"/>
+    <stop offset="55%" stop-color="#e01e37"/>
+    <stop offset="100%" stop-color="#7a0d1c"/>
+  </linearGradient>
+  <linearGradient id="steelDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7c7a88"/>
+    <stop offset="50%" stop-color="#464250"/>
+    <stop offset="100%" stop-color="#231f2a"/>
+  </linearGradient>
+  <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#8b8896"/>
+    <stop offset="55%" stop-color="#565260"/>
+    <stop offset="100%" stop-color="#2d2934"/>
+  </linearGradient>
+  <linearGradient id="leatherGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#784232"/>
+    <stop offset="100%" stop-color="#3a1c16"/>
+  </linearGradient>
+  <radialGradient id="eyeRed" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff4b0"/>
+    <stop offset="45%" stop-color="#ff3b28"/>
+    <stop offset="100%" stop-color="#a80016"/>
+  </radialGradient>
+  <radialGradient id="eyeAmber" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff7c2"/>
+    <stop offset="50%" stop-color="#ffae1a"/>
+    <stop offset="100%" stop-color="#c94b00"/>
+  </radialGradient>
+</defs>
+
+  <path d="M116 254 L94 362 L152 362 L168 270 Z" fill="#231c24" stroke="#120912" stroke-width="9"/>
+  <path d="M202 254 L224 362 L282 362 L254 268 Z" fill="#2f2530" stroke="#120912" stroke-width="9"/>
+  <!-- Hulking Gothic Armor Torso -->
+  <path d="M88 242 C72 130, 128 76, 224 84 C294 90, 310 166, 272 256 C236 286, 124 286, 88 242 Z" fill="url(#steelDark)" stroke="#120912" stroke-width="10"/>
+  <!-- Glowing Furnace Core -->
+  <circle cx="204" cy="186" r="34" fill="url(#crimsonGlow)" stroke="#120912" stroke-width="7"/>
+  <circle cx="204" cy="186" r="16" fill="#ffe17d"/>
+  <!-- Shoulder Spikes -->
+  <polygon points="104,116 74,56 138,94" fill="#6e6a7a" stroke="#120912" stroke-width="7"/>
+  <polygon points="246,104 284,48 278,118" fill="#6e6a7a" stroke="#120912" stroke-width="7"/>
+  <!-- Iron Helm Head -->
+  <rect x="172" y="54" width="76" height="68" rx="18" fill="#3a3542" stroke="#120912" stroke-width="9"/>
+  <rect x="198" y="78" width="44" height="14" rx="5" fill="#ff7b24" stroke="#120912" stroke-width="4"/>
+  <!-- Spiked Flaming Club -->
+  <path d="M256 176 L326 206 L310 246 L242 214 Z" fill="#383240" stroke="#120912" stroke-width="8"/>
+  <path d="M306 238 L348 84 L374 96 L334 252 Z" fill="url(#crimsonGlow)" stroke="#120912" stroke-width="8" stroke-linejoin="round"/>
+  <polygon points="354,116 382,108 362,136" fill="#ddd6e0" stroke="#120912" stroke-width="5"/>
+  <polygon points="342,158 372,156 350,180" fill="#ddd6e0" stroke="#120912" stroke-width="5"/>
+
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<defs>
+  <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#584752"/>
+    <stop offset="60%" stop-color="#362831"/>
+    <stop offset="100%" stop-color="#1e151b"/>
+  </linearGradient>
+  <linearGradient id="furSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#a8b0bc"/>
+    <stop offset="55%" stop-color="#6e7684"/>
+    <stop offset="100%" stop-color="#3f4450"/>
+  </linearGradient>
+  <linearGradient id="furRaccoon" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#76727c"/>
+    <stop offset="65%" stop-color="#48434e"/>
+    <stop offset="100%" stop-color="#27222b"/>
+  </linearGradient>
+  <linearGradient id="crimsonGlow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ff6b35"/>
+    <stop offset="55%" stop-color="#e01e37"/>
+    <stop offset="100%" stop-color="#7a0d1c"/>
+  </linearGradient>
+  <linearGradient id="steelDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7c7a88"/>
+    <stop offset="50%" stop-color="#464250"/>
+    <stop offset="100%" stop-color="#231f2a"/>
+  </linearGradient>
+  <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#8b8896"/>
+    <stop offset="55%" stop-color="#565260"/>
+    <stop offset="100%" stop-color="#2d2934"/>
+  </linearGradient>
+  <linearGradient id="leatherGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#784232"/>
+    <stop offset="100%" stop-color="#3a1c16"/>
+  </linearGradient>
+  <radialGradient id="eyeRed" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff4b0"/>
+    <stop offset="45%" stop-color="#ff3b28"/>
+    <stop offset="100%" stop-color="#a80016"/>
+  </radialGradient>
+  <radialGradient id="eyeAmber" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff7c2"/>
+    <stop offset="50%" stop-color="#ffae1a"/>
+    <stop offset="100%" stop-color="#c94b00"/>
+  </radialGradient>
+</defs>
+
+  <!-- Huge Jagged Gothic Stone Wings -->
+  <path d="M188 176 L32 68 L62 156 L30 202 L106 196 L94 246 L176 218 Z" fill="url(#stoneGrad)" stroke="#120912" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M214 166 L322 54 L334 134 L366 164 L298 184 L244 202 Z" fill="#44404d" stroke="#120912" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Stone Torso & Legs -->
+  <path d="M156 168 C164 124, 232 122, 248 168 L236 254 L168 254 Z" fill="url(#stoneGrad)" stroke="#120912" stroke-width="9"/>
+  <path d="M168 248 L142 318 L174 334 L196 266 Z" fill="#464250" stroke="#120912" stroke-width="8"/>
+  <path d="M222 248 L244 318 L276 328 L250 258 Z" fill="#565260" stroke="#120912" stroke-width="8"/>
+  <!-- Glowing Lava Cracks in Stone -->
+  <path d="M186 174 L206 202 L192 232" fill="none" stroke="#ff5e24" stroke-width="6" stroke-linecap="round"/>
+  <!-- Horned Gargoyle Head -->
+  <path d="M174 114 L132 48 L194 92 Z" fill="#322e3a" stroke="#120912" stroke-width="8"/>
+  <path d="M236 110 L282 44 L256 106 Z" fill="#322e3a" stroke="#120912" stroke-width="8"/>
+  <circle cx="212" cy="126" r="40" fill="url(#stoneGrad)" stroke="#120912" stroke-width="9"/>
+  <ellipse cx="226" cy="124" rx="12" ry="8" fill="url(#eyeRed)" stroke="#120912" stroke-width="4"/>
+  <path d="M206 146 L246 146 L236 162 L208 160 Z" fill="#1a121b"/>
+  <!-- Swooping Stone Claws -->
+  <path d="M234 188 L302 214 L320 252 L274 256 L224 222 Z" fill="url(#stoneGrad)" stroke="#120912" stroke-width="8"/>
+
+</svg>

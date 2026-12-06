@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<defs>
+  <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#584752"/>
+    <stop offset="60%" stop-color="#362831"/>
+    <stop offset="100%" stop-color="#1e151b"/>
+  </linearGradient>
+  <linearGradient id="furSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#a8b0bc"/>
+    <stop offset="55%" stop-color="#6e7684"/>
+    <stop offset="100%" stop-color="#3f4450"/>
+  </linearGradient>
+  <linearGradient id="furRaccoon" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#76727c"/>
+    <stop offset="65%" stop-color="#48434e"/>
+    <stop offset="100%" stop-color="#27222b"/>
+  </linearGradient>
+  <linearGradient id="crimsonGlow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ff6b35"/>
+    <stop offset="55%" stop-color="#e01e37"/>
+    <stop offset="100%" stop-color="#7a0d1c"/>
+  </linearGradient>
+  <linearGradient id="steelDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7c7a88"/>
+    <stop offset="50%" stop-color="#464250"/>
+    <stop offset="100%" stop-color="#231f2a"/>
+  </linearGradient>
+  <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#8b8896"/>
+    <stop offset="55%" stop-color="#565260"/>
+    <stop offset="100%" stop-color="#2d2934"/>
+  </linearGradient>
+  <linearGradient id="leatherGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#784232"/>
+    <stop offset="100%" stop-color="#3a1c16"/>
+  </linearGradient>
+  <radialGradient id="eyeRed" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff4b0"/>
+    <stop offset="45%" stop-color="#ff3b28"/>
+    <stop offset="100%" stop-color="#a80016"/>
+  </radialGradient>
+  <radialGradient id="eyeAmber" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff7c2"/>
+    <stop offset="50%" stop-color="#ffae1a"/>
+    <stop offset="100%" stop-color="#c94b00"/>
+  </radialGradient>
+</defs>
+
+  <path d="M96 254 C40 248, 18 200, 44 162 C72 174, 96 202, 122 222 Z" fill="#231c28" stroke="#120912" stroke-width="9"/>
+  <path d="M118 244 L86 306 L104 364 L152 364 L148 308 L176 266 Z" fill="#1e1822" stroke="#120912" stroke-width="9"/>
+  <path d="M198 248 L220 306 L248 364 L294 364 L272 302 L248 244 Z" fill="#2c2432" stroke="#120912" stroke-width="9"/>
+  <!-- Huge Hulking Shoulders -->
+  <path d="M96 244 C82 142, 140 88, 226 98 C286 106, 304 176, 266 252 C230 282, 134 282, 96 244 Z" fill="url(#furDark)" stroke="#120912" stroke-width="10"/>
+  <!-- Spiked Iron Pauldron -->
+  <path d="M112 132 C132 94, 184 94, 206 132 L192 174 L118 172 Z" fill="url(#steelDark)" stroke="#120912" stroke-width="8"/>
+  <polygon points="134,104 122,64 156,96" fill="#9a96a6" stroke="#120912" stroke-width="6"/>
+  <polygon points="168,98 172,56 192,98" fill="#9a96a6" stroke="#120912" stroke-width="6"/>
+  <!-- Fierce Head -->
+  <polygon points="204,96 196,34 236,78" fill="#322838" stroke="#120912" stroke-width="8"/>
+  <polygon points="246,88 264,30 286,84" fill="#322838" stroke="#120912" stroke-width="8"/>
+  <path d="M204 108 C214 68, 276 68, 304 102 L356 132 C354 152, 338 166, 306 170 L264 182 L214 160 Z" fill="#2e2534" stroke="#120912" stroke-width="9"/>
+  <ellipse cx="278" cy="112" rx="13" ry="9" fill="url(#eyeRed)" stroke="#120912" stroke-width="4"/>
+  <polygon points="294,142 304,168 314,142" fill="#fff" stroke="#120912" stroke-width="3"/>
+  <polygon points="322,142 332,164 340,142" fill="#fff" stroke="#120912" stroke-width="3"/>
+  <!-- Massive Clawed Arm -->
+  <path d="M222 162 L310 186 L336 242 L280 256 L210 212 Z" fill="#382d40" stroke="#120912" stroke-width="9"/>
+  <path d="M326 218 L374 206 M332 236 L378 242 M320 252 L364 270" stroke="#fff2e2" stroke-width="8" stroke-linecap="round"/>
+
+</svg>

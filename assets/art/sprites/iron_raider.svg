@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<defs>
+  <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#584752"/>
+    <stop offset="60%" stop-color="#362831"/>
+    <stop offset="100%" stop-color="#1e151b"/>
+  </linearGradient>
+  <linearGradient id="furSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#a8b0bc"/>
+    <stop offset="55%" stop-color="#6e7684"/>
+    <stop offset="100%" stop-color="#3f4450"/>
+  </linearGradient>
+  <linearGradient id="furRaccoon" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#76727c"/>
+    <stop offset="65%" stop-color="#48434e"/>
+    <stop offset="100%" stop-color="#27222b"/>
+  </linearGradient>
+  <linearGradient id="crimsonGlow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ff6b35"/>
+    <stop offset="55%" stop-color="#e01e37"/>
+    <stop offset="100%" stop-color="#7a0d1c"/>
+  </linearGradient>
+  <linearGradient id="steelDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7c7a88"/>
+    <stop offset="50%" stop-color="#464250"/>
+    <stop offset="100%" stop-color="#231f2a"/>
+  </linearGradient>
+  <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#8b8896"/>
+    <stop offset="55%" stop-color="#565260"/>
+    <stop offset="100%" stop-color="#2d2934"/>
+  </linearGradient>
+  <linearGradient id="leatherGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#784232"/>
+    <stop offset="100%" stop-color="#3a1c16"/>
+  </linearGradient>
+  <radialGradient id="eyeRed" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff4b0"/>
+    <stop offset="45%" stop-color="#ff3b28"/>
+    <stop offset="100%" stop-color="#a80016"/>
+  </radialGradient>
+  <radialGradient id="eyeAmber" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff7c2"/>
+    <stop offset="50%" stop-color="#ffae1a"/>
+    <stop offset="100%" stop-color="#c94b00"/>
+  </radialGradient>
+</defs>
+
+  <path d="M136 254 L112 362 L154 362 L172 264 Z" fill="#241c24" stroke="#120912" stroke-width="8"/>
+  <path d="M196 254 L222 362 L264 362 L236 260 Z" fill="#332832" stroke="#120912" stroke-width="8"/>
+  <!-- Tattered Raider Coat -->
+  <path d="M118 264 L132 146 L246 146 L260 264 L226 248 L192 272 L158 248 Z" fill="url(#leatherGrad)" stroke="#120912" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Iron Shoulder Pad -->
+  <path d="M120 144 C132 114, 174 114, 186 144 L174 176 L122 172 Z" fill="url(#steelDark)" stroke="#120912" stroke-width="7"/>
+  <!-- Hood & Glowing Visor -->
+  <path d="M148 134 C144 74, 214 54, 248 94 C264 114, 256 148, 224 152 L166 150 Z" fill="#2a212b" stroke="#120912" stroke-width="9"/>
+  <ellipse cx="212" cy="116" rx="30" ry="26" fill="#120c14"/>
+  <rect x="196" y="108" width="38" height="12" rx="4" fill="url(#crimsonGlow)"/>
+  <!-- Scrap Cleaver Arm -->
+  <path d="M222 172 L292 186 L284 220 L214 206 Z" fill="#4c322b" stroke="#120912" stroke-width="8"/>
+  <path d="M286 196 L362 118 L374 156 L304 222 Z" fill="url(#steelDark)" stroke="#120912" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M304 204 L362 144" stroke="#ff3b30" stroke-width="6"/>
+
+</svg>

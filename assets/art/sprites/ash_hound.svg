@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 360">
+<defs>
+  <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#584752"/>
+    <stop offset="60%" stop-color="#362831"/>
+    <stop offset="100%" stop-color="#1e151b"/>
+  </linearGradient>
+  <linearGradient id="furSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#a8b0bc"/>
+    <stop offset="55%" stop-color="#6e7684"/>
+    <stop offset="100%" stop-color="#3f4450"/>
+  </linearGradient>
+  <linearGradient id="furRaccoon" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#76727c"/>
+    <stop offset="65%" stop-color="#48434e"/>
+    <stop offset="100%" stop-color="#27222b"/>
+  </linearGradient>
+  <linearGradient id="crimsonGlow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ff6b35"/>
+    <stop offset="55%" stop-color="#e01e37"/>
+    <stop offset="100%" stop-color="#7a0d1c"/>
+  </linearGradient>
+  <linearGradient id="steelDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7c7a88"/>
+    <stop offset="50%" stop-color="#464250"/>
+    <stop offset="100%" stop-color="#231f2a"/>
+  </linearGradient>
+  <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#8b8896"/>
+    <stop offset="55%" stop-color="#565260"/>
+    <stop offset="100%" stop-color="#2d2934"/>
+  </linearGradient>
+  <linearGradient id="leatherGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#784232"/>
+    <stop offset="100%" stop-color="#3a1c16"/>
+  </linearGradient>
+  <radialGradient id="eyeRed" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff4b0"/>
+    <stop offset="45%" stop-color="#ff3b28"/>
+    <stop offset="100%" stop-color="#a80016"/>
+  </radialGradient>
+  <radialGradient id="eyeAmber" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff7c2"/>
+    <stop offset="50%" stop-color="#ffae1a"/>
+    <stop offset="100%" stop-color="#c94b00"/>
+  </radialGradient>
+</defs>
+
+  <path d="M104 238 L78 334 L112 336 L138 256 Z" fill="#1e171e" stroke="#120912" stroke-width="8"/>
+  <path d="M236 244 L256 334 L290 334 L272 246 Z" fill="#2c222c" stroke="#120912" stroke-width="8"/>
+  <!-- Blazing Ember Mane -->
+  <path d="M138 176 L166 112 L198 158 L234 94 L258 156 L294 114 L294 186 Z" fill="url(#crimsonGlow)" stroke="#120912" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Charred Muscular Hound Body -->
+  <path d="M88 232 C90 174, 152 152, 246 164 C284 170, 298 206, 280 248 C252 276, 126 276, 88 232 Z" fill="#251d26" stroke="#120912" stroke-width="9"/>
+  <!-- Glowing Rib Cracks -->
+  <path d="M148 198 L160 240 M176 196 L186 242 M204 198 L212 240" stroke="#ff6b2b" stroke-width="6" stroke-linecap="round"/>
+  <!-- Hound Head -->
+  <path d="M242 162 C256 128, 304 128, 330 156 L370 178 C370 198, 352 214, 320 218 L272 222 Z" fill="#2d232e" stroke="#120912" stroke-width="9"/>
+  <ellipse cx="302" cy="166" rx="13" ry="9" fill="url(#eyeAmber)" stroke="#120912" stroke-width="4"/>
+  <polygon points="318,196 326,216 334,196" fill="#ffcf70" stroke="#120912" stroke-width="3"/>
+  <polygon points="342,196 350,214 358,196" fill="#ffcf70" stroke="#120912" stroke-width="3"/>
+
+</svg>

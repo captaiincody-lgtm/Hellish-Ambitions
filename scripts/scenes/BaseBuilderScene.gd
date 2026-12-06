@@ -120,8 +120,8 @@ func _build_ui() -> void:
 
 	preview_rig = CharacterRig.new()
 	preview_rig.rig_type = "neil"
-	preview_rig.scale = Vector2(1.75, 1.75)
-	preview_rig.position = Vector2(115, 195)
+	preview_rig.scale = Vector2(1.32, 1.32)
+	preview_rig.position = Vector2(115, 204)
 	rig_holder.add_child(preview_rig)
 
 	var gear_info := HellTheme.make_label("", 14, HellTheme.COL_TEXT)
